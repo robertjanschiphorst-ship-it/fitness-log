@@ -1,0 +1,189 @@
+# Exercise library additions — one per line:
+# Name | EQUIPMENT | MOVEMENT_PATTERN | compound (1/0) | lower body (1/0) | Muscle groups (first = main)
+# Muscle groups: Chest, Back, Shoulders, Biceps, Triceps, Quads, Hamstrings, Glutes, Calves, Core, Forearms, Traps
+# Existing exercises are not repeated here; lines starting with "!" fill in muscles for existing ones.
+
+! Cable Back Fly | Shoulders; Back
+! Dumbbell Step Up | Quads; Glutes
+! Glute Bridge | Glutes; Hamstrings
+! Walking Lunge | Quads; Glutes
+
+## Chest
+Dumbbell Bench Press | DUMBBELL | HORIZONTAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps
+Decline Bench Press | BARBELL | HORIZONTAL_PUSH | 1 | 0 | Chest; Triceps
+Decline Dumbbell Press | DUMBBELL | HORIZONTAL_PUSH | 1 | 0 | Chest; Triceps
+Smith Machine Bench Press | SMITH_MACHINE | HORIZONTAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps
+Smith Machine Incline Press | SMITH_MACHINE | HORIZONTAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps
+Machine Chest Press | MACHINE | HORIZONTAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps
+Incline Machine Chest Press | MACHINE | HORIZONTAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps
+Dumbbell Fly | DUMBBELL | ISOLATION | 0 | 0 | Chest
+Incline Dumbbell Fly | DUMBBELL | ISOLATION | 0 | 0 | Chest; Shoulders
+Low-to-High Cable Fly | CABLE | ISOLATION | 0 | 0 | Chest; Shoulders
+High-to-Low Cable Fly | CABLE | ISOLATION | 0 | 0 | Chest
+Cable Crossover | CABLE | ISOLATION | 0 | 0 | Chest
+Push-Up | BODYWEIGHT | HORIZONTAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps; Core
+Incline Push-Up | BODYWEIGHT | HORIZONTAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps
+Decline Push-Up | BODYWEIGHT | HORIZONTAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps
+Weighted Dip | OTHER | VERTICAL_PUSH | 1 | 0 | Chest; Triceps; Shoulders
+Dumbbell Pullover | DUMBBELL | ISOLATION | 0 | 0 | Chest; Back
+Svend Press | OTHER | ISOLATION | 0 | 0 | Chest
+Landmine Press | BARBELL | VERTICAL_PUSH | 1 | 0 | Chest; Shoulders; Triceps
+
+## Back
+Wide Grip Lat Pulldown | CABLE | VERTICAL_PULL | 1 | 0 | Back; Biceps
+Close Grip Lat Pulldown | CABLE | VERTICAL_PULL | 1 | 0 | Back; Biceps
+Single Arm Lat Pulldown | CABLE | VERTICAL_PULL | 1 | 0 | Back; Biceps
+Straight Arm Pulldown | CABLE | ISOLATION | 0 | 0 | Back
+Neutral Grip Pull-Up | BODYWEIGHT | VERTICAL_PULL | 1 | 0 | Back; Biceps
+Weighted Pull-Up | OTHER | VERTICAL_PULL | 1 | 0 | Back; Biceps
+Assisted Pull-Up | MACHINE | VERTICAL_PULL | 1 | 0 | Back; Biceps
+Inverted Row | BODYWEIGHT | HORIZONTAL_PULL | 1 | 0 | Back; Biceps
+T-Bar Row | BARBELL | HORIZONTAL_PULL | 1 | 0 | Back; Biceps; Traps
+Chest Supported Row | DUMBBELL | HORIZONTAL_PULL | 1 | 0 | Back; Biceps
+Seal Row | BARBELL | HORIZONTAL_PULL | 1 | 0 | Back; Biceps
+Kroc Row | DUMBBELL | HORIZONTAL_PULL | 1 | 0 | Back; Biceps; Forearms
+Single Arm Cable Row | CABLE | HORIZONTAL_PULL | 1 | 0 | Back; Biceps
+Wide Grip Seated Row | CABLE | HORIZONTAL_PULL | 1 | 0 | Back; Shoulders; Traps
+Smith Machine Row | SMITH_MACHINE | HORIZONTAL_PULL | 1 | 0 | Back; Biceps
+Rack Pull | BARBELL | HINGE | 1 | 1 | Back; Traps; Glutes
+Back Extension | BODYWEIGHT | HINGE | 0 | 1 | Back; Glutes; Hamstrings
+Reverse Hyperextension | MACHINE | HINGE | 0 | 1 | Glutes; Hamstrings; Back
+
+## Shoulders
+Seated Dumbbell Shoulder Press | DUMBBELL | VERTICAL_PUSH | 1 | 0 | Shoulders; Triceps
+Push Press | BARBELL | VERTICAL_PUSH | 1 | 0 | Shoulders; Triceps; Quads
+Smith Machine Shoulder Press | SMITH_MACHINE | VERTICAL_PUSH | 1 | 0 | Shoulders; Triceps
+Seated Barbell Overhead Press | BARBELL | VERTICAL_PUSH | 1 | 0 | Shoulders; Triceps
+Kettlebell Press | KETTLEBELL | VERTICAL_PUSH | 1 | 0 | Shoulders; Triceps
+Cable Lateral Raise | CABLE | ISOLATION | 0 | 0 | Shoulders
+Machine Lateral Raise | MACHINE | ISOLATION | 0 | 0 | Shoulders
+Lean-Away Lateral Raise | DUMBBELL | ISOLATION | 0 | 0 | Shoulders
+Front Raise | DUMBBELL | ISOLATION | 0 | 0 | Shoulders
+Cable Front Raise | CABLE | ISOLATION | 0 | 0 | Shoulders
+Plate Front Raise | OTHER | ISOLATION | 0 | 0 | Shoulders
+Reverse Pec Deck | MACHINE | ISOLATION | 0 | 0 | Shoulders; Back
+Cable Rear Delt Fly | CABLE | ISOLATION | 0 | 0 | Shoulders; Back
+Upright Row | BARBELL | VERTICAL_PULL | 1 | 0 | Shoulders; Traps
+Cable Upright Row | CABLE | VERTICAL_PULL | 1 | 0 | Shoulders; Traps
+Y-Raise | DUMBBELL | ISOLATION | 0 | 0 | Shoulders; Traps
+
+## Traps
+Barbell Shrug | BARBELL | ISOLATION | 0 | 0 | Traps; Forearms
+Dumbbell Shrug | DUMBBELL | ISOLATION | 0 | 0 | Traps; Forearms
+Trap Bar Shrug | OTHER | ISOLATION | 0 | 0 | Traps; Forearms
+Machine Shrug | MACHINE | ISOLATION | 0 | 0 | Traps
+
+## Biceps
+EZ Bar Curl | BARBELL | ISOLATION | 0 | 0 | Biceps
+Preacher Curl | BARBELL | ISOLATION | 0 | 0 | Biceps
+Dumbbell Preacher Curl | DUMBBELL | ISOLATION | 0 | 0 | Biceps
+Machine Preacher Curl | MACHINE | ISOLATION | 0 | 0 | Biceps
+Incline Dumbbell Curl | DUMBBELL | ISOLATION | 0 | 0 | Biceps
+Concentration Curl | DUMBBELL | ISOLATION | 0 | 0 | Biceps
+Spider Curl | DUMBBELL | ISOLATION | 0 | 0 | Biceps
+Bayesian Cable Curl | CABLE | ISOLATION | 0 | 0 | Biceps
+Rope Hammer Curl | CABLE | ISOLATION | 0 | 0 | Biceps; Forearms
+Cross Body Hammer Curl | DUMBBELL | ISOLATION | 0 | 0 | Biceps; Forearms
+Reverse Curl | BARBELL | ISOLATION | 0 | 0 | Forearms; Biceps
+Drag Curl | BARBELL | ISOLATION | 0 | 0 | Biceps
+
+## Triceps
+Rope Triceps Pushdown | CABLE | ISOLATION | 0 | 0 | Triceps
+Single Arm Cable Pushdown | CABLE | ISOLATION | 0 | 0 | Triceps
+Overhead Dumbbell Triceps Extension | DUMBBELL | ISOLATION | 0 | 0 | Triceps
+Dumbbell Skullcrusher | DUMBBELL | ISOLATION | 0 | 0 | Triceps
+EZ Bar Skullcrusher | BARBELL | ISOLATION | 0 | 0 | Triceps
+JM Press | BARBELL | HORIZONTAL_PUSH | 1 | 0 | Triceps; Chest
+Triceps Kickback | DUMBBELL | ISOLATION | 0 | 0 | Triceps
+Cable Kickback | CABLE | ISOLATION | 0 | 0 | Triceps
+Bench Dip | BODYWEIGHT | VERTICAL_PUSH | 1 | 0 | Triceps; Chest
+Machine Dip | MACHINE | VERTICAL_PUSH | 1 | 0 | Triceps; Chest
+Diamond Push-Up | BODYWEIGHT | HORIZONTAL_PUSH | 1 | 0 | Triceps; Chest
+
+## Forearms
+Wrist Curl | DUMBBELL | ISOLATION | 0 | 0 | Forearms
+Reverse Wrist Curl | DUMBBELL | ISOLATION | 0 | 0 | Forearms
+Dead Hang | BODYWEIGHT | OTHER | 0 | 0 | Forearms; Back
+
+## Quads
+High Bar Squat | BARBELL | SQUAT | 1 | 1 | Quads; Glutes; Core
+Low Bar Squat | BARBELL | SQUAT | 1 | 1 | Quads; Glutes; Hamstrings; Core
+Pause Squat | BARBELL | SQUAT | 1 | 1 | Quads; Glutes; Core
+Box Squat | BARBELL | SQUAT | 1 | 1 | Quads; Glutes; Hamstrings
+Goblet Squat | DUMBBELL | SQUAT | 1 | 1 | Quads; Glutes; Core
+Hack Squat | MACHINE | SQUAT | 1 | 1 | Quads; Glutes
+Pendulum Squat | MACHINE | SQUAT | 1 | 1 | Quads; Glutes
+Belt Squat | MACHINE | SQUAT | 1 | 1 | Quads; Glutes
+Safety Bar Squat | BARBELL | SQUAT | 1 | 1 | Quads; Glutes; Back
+Zercher Squat | BARBELL | SQUAT | 1 | 1 | Quads; Glutes; Core
+Single Leg Press | MACHINE | SQUAT | 1 | 1 | Quads; Glutes
+Sissy Squat | BODYWEIGHT | ISOLATION | 0 | 1 | Quads
+Reverse Lunge | DUMBBELL | SQUAT | 1 | 1 | Quads; Glutes
+Barbell Lunge | BARBELL | SQUAT | 1 | 1 | Quads; Glutes
+Smith Machine Lunge | SMITH_MACHINE | SQUAT | 1 | 1 | Quads; Glutes
+Barbell Step Up | BARBELL | SQUAT | 1 | 1 | Quads; Glutes
+Bodyweight Squat | BODYWEIGHT | SQUAT | 1 | 1 | Quads; Glutes
+Wall Sit | BODYWEIGHT | OTHER | 0 | 1 | Quads
+Single Leg Extension | MACHINE | ISOLATION | 0 | 1 | Quads
+
+## Hamstrings & glutes
+Dumbbell Romanian Deadlift | DUMBBELL | HINGE | 1 | 1 | Hamstrings; Glutes; Back
+Single Leg Romanian Deadlift | DUMBBELL | HINGE | 1 | 1 | Hamstrings; Glutes; Core
+Stiff Leg Deadlift | BARBELL | HINGE | 1 | 1 | Hamstrings; Glutes; Back
+Trap Bar Deadlift | OTHER | HINGE | 1 | 1 | Quads; Glutes; Hamstrings; Back; Traps
+Deficit Deadlift | BARBELL | HINGE | 1 | 1 | Back; Hamstrings; Glutes; Traps
+Kettlebell Swing | KETTLEBELL | HINGE | 1 | 1 | Glutes; Hamstrings; Core
+Nordic Hamstring Curl | BODYWEIGHT | ISOLATION | 0 | 1 | Hamstrings
+Leg Curl (Standing) | MACHINE | ISOLATION | 0 | 1 | Hamstrings
+Glute Ham Raise | BODYWEIGHT | ISOLATION | 0 | 1 | Hamstrings; Glutes
+Cable Pull Through | CABLE | HINGE | 1 | 1 | Glutes; Hamstrings
+Smith Machine Hip Thrust | SMITH_MACHINE | HINGE | 1 | 1 | Glutes; Hamstrings
+Machine Hip Thrust | MACHINE | HINGE | 1 | 1 | Glutes; Hamstrings
+Single Leg Hip Thrust | BODYWEIGHT | HINGE | 0 | 1 | Glutes; Hamstrings
+Barbell Glute Bridge | BARBELL | HINGE | 1 | 1 | Glutes; Hamstrings
+Cable Glute Kickback | CABLE | ISOLATION | 0 | 1 | Glutes
+Hip Abduction Machine | MACHINE | ISOLATION | 0 | 1 | Glutes
+Hip Adduction Machine | MACHINE | ISOLATION | 0 | 1 | Quads
+Frog Pump | BODYWEIGHT | ISOLATION | 0 | 1 | Glutes
+
+## Calves
+Calf Raise (Leg Press) | MACHINE | ISOLATION | 0 | 1 | Calves
+Calf Raise (Smith Machine) | SMITH_MACHINE | ISOLATION | 0 | 1 | Calves
+Single Leg Calf Raise | DUMBBELL | ISOLATION | 0 | 1 | Calves
+Donkey Calf Raise | MACHINE | ISOLATION | 0 | 1 | Calves
+Tibialis Raise | BODYWEIGHT | ISOLATION | 0 | 1 | Calves
+
+## Core
+Plank | BODYWEIGHT | CORE | 0 | 0 | Core
+Side Plank | BODYWEIGHT | CORE | 0 | 0 | Core
+Hanging Leg Raise | BODYWEIGHT | CORE | 0 | 0 | Core; Forearms
+Hanging Knee Raise | BODYWEIGHT | CORE | 0 | 0 | Core
+Captain's Chair Leg Raise | MACHINE | CORE | 0 | 0 | Core
+Lying Leg Raise | BODYWEIGHT | CORE | 0 | 0 | Core
+Pallof Press | CABLE | CORE | 0 | 0 | Core
+Pallof Press Iso | CABLE | CORE | 0 | 0 | Core
+Cable Crunch | CABLE | CORE | 0 | 0 | Core
+Machine Crunch | MACHINE | CORE | 0 | 0 | Core
+Crunch | BODYWEIGHT | CORE | 0 | 0 | Core
+Decline Sit-Up | BODYWEIGHT | CORE | 0 | 0 | Core
+Ab Wheel Rollout | OTHER | CORE | 0 | 0 | Core
+Dead Bug | BODYWEIGHT | CORE | 0 | 0 | Core
+Russian Twist | BODYWEIGHT | CORE | 0 | 0 | Core
+Cable Woodchopper | CABLE | CORE | 0 | 0 | Core
+Hollow Body Hold | BODYWEIGHT | CORE | 0 | 0 | Core
+Bird Dog | BODYWEIGHT | CORE | 0 | 0 | Core; Back
+Landmine Rotation | BARBELL | CORE | 0 | 0 | Core; Shoulders
+
+## Carries & full body
+Farmer's Carry | DUMBBELL | CARRY | 1 | 0 | Forearms; Traps; Core
+Suitcase Carry | DUMBBELL | CARRY | 1 | 0 | Core; Forearms
+Sled Push | OTHER | OTHER | 1 | 1 | Quads; Glutes; Calves
+Sled Pull | OTHER | OTHER | 1 | 1 | Hamstrings; Glutes; Back
+Power Clean | BARBELL | HINGE | 1 | 1 | Glutes; Hamstrings; Traps; Quads
+Hang Clean | BARBELL | HINGE | 1 | 1 | Glutes; Hamstrings; Traps
+Thruster | BARBELL | SQUAT | 1 | 1 | Quads; Shoulders; Glutes; Triceps
+Kettlebell Goblet Squat | KETTLEBELL | SQUAT | 1 | 1 | Quads; Glutes; Core
+Turkish Get-Up | KETTLEBELL | OTHER | 1 | 0 | Shoulders; Core; Glutes
+Burpee | BODYWEIGHT | OTHER | 1 | 1 | Quads; Chest; Core
+Battle Ropes | OTHER | OTHER | 1 | 0 | Shoulders; Core
+Box Jump | BODYWEIGHT | SQUAT | 1 | 1 | Quads; Glutes; Calves

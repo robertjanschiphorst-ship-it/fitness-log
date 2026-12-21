@@ -35,9 +35,9 @@ export function FinishWorkoutButton({
 
   if (alreadyFinished) {
     return (
-      <div className="flex items-center gap-2 text-xs text-green-400/70 uppercase tracking-wider font-bold">
-        <span>✓</span> Workout complete
-      </div>
+      <span className="flex h-11 items-center rounded-2xl bg-[var(--good-soft)] px-3.5 text-sm font-bold text-[var(--good)]">
+        Done ✓
+      </span>
     );
   }
 
@@ -90,7 +90,7 @@ export function FinishWorkoutButton({
             { value: `${fmtVol} kg`, label: "volume" },
           ].map(({ value, label }) => (
             <div key={label} className="flex flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--card)] py-4 px-2">
-              <div className="text-xl font-black text-orange-500 leading-none">{value}</div>
+              <div className="num text-xl font-bold text-[var(--accent-text)] leading-none">{value}</div>
               <div className="text-[10px] text-[var(--text-30)] uppercase tracking-wider mt-1">{label}</div>
             </div>
           ))}
@@ -109,34 +109,38 @@ export function FinishWorkoutButton({
 
         <button
           onClick={handleDismiss}
-          className="w-full max-w-xs rounded-2xl bg-orange-500 py-4 text-sm font-black text-white uppercase tracking-widest hover:bg-orange-400 transition-colors active:scale-95"
+          className="w-full max-w-xs rounded-2xl bg-[var(--accent)] py-4 text-base font-bold text-[#0e0f12] active:scale-95"
         >
-          Back to session →
-        </button>
-      </div>
-    );
-  }
-
-  if (confirming) {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-[var(--text-50)] w-full sm:w-auto">Finish this workout?</span>
-        <button onClick={handleFinish} disabled={loading}
-          className="rounded-xl bg-green-500 px-4 py-2.5 text-sm font-black text-white hover:bg-green-400 disabled:opacity-50 transition-colors uppercase tracking-wide">
-          {loading ? "…" : "Yes, finish ✓"}
-        </button>
-        <button onClick={() => setConfirming(false)}
-          className="rounded-xl bg-[var(--input-bg)] px-3 py-2.5 text-sm text-[var(--text-50)] hover:text-[var(--text-70)] transition-colors">
-          Not yet
+          Done
         </button>
       </div>
     );
   }
 
   return (
-    <button onClick={() => setConfirming(true)}
-      className="rounded-xl border border-green-500/40 bg-green-500/10 px-4 py-2.5 text-sm font-black text-green-400 hover:bg-green-500/20 hover:border-green-500/60 transition-all uppercase tracking-wide whitespace-nowrap">
-      Finish Workout ✓
-    </button>
+    <>
+      <button
+        onClick={() => setConfirming(true)}
+        className="h-11 whitespace-nowrap rounded-2xl border border-[var(--border)] bg-[var(--card)] px-3.5 text-sm font-semibold text-[var(--text)] hover:bg-[var(--card-hover)]"
+      >
+        Finish
+      </button>
+      {confirming && (
+        <div className="always-dark fixed inset-0 z-50 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="Finish workout">
+          <button aria-label="Not yet" className="absolute inset-0 bg-[var(--overlay-dark)]" onClick={() => setConfirming(false)} />
+          <div className="relative rounded-t-[28px] border-t border-[var(--border)] bg-[var(--surface)] px-5 pt-3 text-[var(--text)]" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }}>
+            <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-[var(--input-hover)]" aria-hidden="true" />
+            <h2 className="text-xl font-bold">Finish this workout?</h2>
+            <p className="num mt-1 text-sm text-[var(--muted)]">{totalSets} sets · {totalVolume >= 1000 ? `${(totalVolume / 1000).toFixed(1)}k` : totalVolume.toFixed(0)} kg moved</p>
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <button onClick={() => setConfirming(false)} className="h-12 rounded-2xl bg-[var(--input-bg)] font-semibold">Not yet</button>
+              <button onClick={handleFinish} disabled={loading} className="h-12 rounded-2xl bg-[var(--accent)] font-bold text-[#0e0f12] disabled:opacity-50">
+                {loading ? "Saving…" : "Finish"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

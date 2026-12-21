@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function StartSessionButton({ templateId }: { templateId: string }) {
+export function StartSessionButton({ templateId, label = "Start workout" }: { templateId: string; label?: string }) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -50,9 +50,9 @@ export function StartSessionButton({ templateId }: { templateId: string }) {
     <button
       disabled={loading}
       onClick={handleClick}
-      className="w-full sm:w-auto rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-black text-white uppercase tracking-wide hover:bg-orange-400 disabled:opacity-60 transition-colors"
+      className="h-12 shrink-0 rounded-2xl bg-[var(--accent)] px-5 text-[15px] font-bold text-[#0e0f12] disabled:opacity-60 active:scale-95"
     >
-      {loading ? "Starting…" : "▶ Start Session"}
+      {loading ? "Starting…" : label}
     </button>
   );
 }

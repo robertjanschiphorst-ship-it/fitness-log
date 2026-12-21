@@ -2,183 +2,207 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WeekView } from "@/components/WeekView";
+import { StartSessionButton } from "@/app/templates/[id]/StartSessionButton";
 import { auth, signOut } from "@/auth";
+import { DISPLAY_GROUPS, fmtVolume } from "@/lib/training";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+const DAY = 86_400_000;
 
 export default async function Home() {
   const session = await auth();
   const userId = session?.user?.email ?? "";
+  const now = new Date();
 
-  const recentSessions = await prisma.workoutSession.findMany({
-    where: { userId },
-    orderBy: { startedAt: "desc" },
-    take: 5,
-    include: { exercises: { include: { sets: true } } },
-  });
+  const [recentSessions, templates, totalSessions, weekViewRaw, lastWeekSets, fourWeekCount] = await Promise.all([
+    prisma.workoutSession.findMany({
+      where: { userId },
+      orderBy: { startedAt: "desc" },
+      take: 5,
+      include: { exercises: { include: { sets: { select: { reps: true, weightKg: true } } } } },
+    }),
+    prisma.workoutTemplate.findMany({ where: { userId }, orderBy: { name: "asc" }, include: { exercises: { select: { id: true } } } }),
+    prisma.workoutSession.count({ where: { userId } }),
+    prisma.workoutSession.findMany({
+      where: { userId, startedAt: { gte: new Date(now.getTime() - 365 * DAY) } },
+      select: { id: true, startedAt: true },
+    }),
+    prisma.set.findMany({
+      where: { sessionExercise: { session: { userId, startedAt: { gte: new Date(now.getTime() - 7 * DAY) } } } },
+      select: { sessionExercise: { select: { exercise: { select: { muscleGroups: { select: { muscleGroup: { select: { name: true } } } } } } } } },
+    }),
+    prisma.workoutSession.count({ where: { userId, startedAt: { gte: new Date(now.getTime() - 28 * DAY) } } }),
+  ]);
 
-  const templates = await prisma.workoutTemplate.findMany({
-    where: { userId },
-    orderBy: { name: "asc" },
-    take: 6,
-    include: { exercises: true },
-  });
+  const weekViewSessions = weekViewRaw.map((s) => ({ id: s.id, isoDate: s.startedAt.toISOString() }));
+  const templateName = new Map(templates.map((t) => [t.id, t.name]));
 
-  const totalSessions = await prisma.workoutSession.count({ where: { userId } });
-  const totalSets = await prisma.set.count({
-    where: { sessionExercise: { session: { userId } } },
-  });
-  const allSets = await prisma.set.findMany({
-    where: { sessionExercise: { session: { userId } } },
-    select: { reps: true, weightKg: true },
-  });
-  const totalVolume = allSets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
+  // Sets per muscle group over the last 7 days (a set counts once for each group it trains)
+  const setsPerGroup = DISPLAY_GROUPS.map((g) => ({
+    name: g.name,
+    sets: lastWeekSets.filter((s) =>
+      s.sessionExercise.exercise.muscleGroups.some((m) => g.muscles.includes(m.muscleGroup.name))
+    ).length,
+  }));
+  const maxSets = Math.max(20, ...setsPerGroup.map((g) => g.sets));
 
-  // WeekView: last 365 days of sessions, with IDs for clickable days
-  const oneYearAgo = new Date();
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-  const weekViewSessions = (await prisma.workoutSession.findMany({
-    where: { startedAt: { gte: oneYearAgo } },
-    select: { id: true, startedAt: true },
-  })).map((s) => ({ id: s.id, isoDate: s.startedAt.toISOString() }));
+  // Suggested next: the routine you haven't done for the longest time
+  const lastByTemplate = await Promise.all(
+    templates.map(async (t) => {
+      const last = await prisma.workoutSession.findFirst({
+        where: { userId, templateId: t.id },
+        orderBy: { startedAt: "desc" },
+        select: { startedAt: true },
+      });
+      return { t, last: last?.startedAt ?? null };
+    })
+  );
+  const suggestion = lastByTemplate.sort((a, b) => (a.last?.getTime() ?? 0) - (b.last?.getTime() ?? 0))[0];
+  const daysSince = (d: Date | null) => (d ? Math.floor((now.getTime() - d.getTime()) / DAY) : null);
 
-  const templateNames = await prisma.workoutTemplate.findMany({ select: { id: true, name: true } });
-  const templateNameMap = new Map(templateNames.map((t) => [t.id, t.name]));
+  const last = recentSessions[0];
+  const lastDays = last ? daysSince(last.startedAt) : null;
+  const headline =
+    lastDays === 0
+      ? `Nice ${last && last.templateId && templateName.has(last.templateId) ? templateName.get(last.templateId)!.toLowerCase() : "workout"}.`
+      : lastDays != null && lastDays >= 4
+      ? "Time to get back in."
+      : "Ready when you are.";
 
   function sessionTitle(s: (typeof recentSessions)[number]) {
-    if (s.templateId && templateNameMap.has(s.templateId)) return templateNameMap.get(s.templateId)!;
+    if (s.templateId && templateName.has(s.templateId)) return templateName.get(s.templateId)!;
     if (s.exercises.length === 0) return "Empty session";
     const names = s.exercises.map((e) => e.exerciseName).slice(0, 2).join(", ");
     return s.exercises.length > 2 ? `${names} +${s.exercises.length - 2}` : names;
   }
-
-  function sessionVolume(s: (typeof recentSessions)[number]) {
-    return s.exercises.flatMap((e) => e.sets).reduce((sum, set) => sum + set.reps * set.weightKg, 0);
-  }
-
-  function sessionSetCount(s: (typeof recentSessions)[number]) {
-    return s.exercises.flatMap((e) => e.sets).length;
-  }
-
-  const fmtVolume = (v: number) =>
-    v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0);
+  const sessionSets = (s: (typeof recentSessions)[number]) => s.exercises.flatMap((e) => e.sets);
 
   return (
-    <main className="min-h-screen p-5 pb-10">
-      <div className="mx-auto max-w-3xl space-y-8">
-
-        {/* Header */}
-        <header className="pt-4 flex items-start justify-between">
+    <main className="min-h-screen px-4 pb-6 pt-5">
+      <div className="mx-auto max-w-xl space-y-4">
+        <header className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-4xl font-black tracking-tighter uppercase text-[var(--text)]">
-              Fitness<span className="text-orange-500">.</span>
-            </h1>
-            <p className="mt-1 text-[var(--text-40)] tracking-wide uppercase text-xs">Track your lifts. See your progress.</p>
+            <div className="text-[13px] text-[var(--muted)]">
+              {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+            </div>
+            <h1 className="display mt-0.5 text-[30px] font-bold leading-tight">{headline}</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 pt-1">
             <ThemeToggle />
             <form action={async () => { "use server"; await signOut({ redirectTo: "/sign-in" }); }}>
-              <button type="submit" title="Sign out" className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-25)] hover:text-[var(--text-50)] hover:bg-[var(--input-bg)] transition-all text-xs">
-                ⏻
+              <button type="submit" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--text)]">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3v9" /><path d="M6.4 6.4a8 8 0 1 0 11.2 0" /></svg>
               </button>
             </form>
           </div>
         </header>
 
-        {/* Consistency is key */}
-        <section className="space-y-3">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--text-40)]">Consistency is key</h2>
-          <WeekView sessions={weekViewSessions} />
-        </section>
+        {suggestion && (
+          <section className="flex items-center gap-3 rounded-3xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-3.5" aria-label="Suggested next workout">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">Suggested next</div>
+              <div className="mt-0.5 truncate text-[17px] font-bold">{suggestion.t.name}</div>
+              <div className="text-[13px] text-[var(--text-70)]">
+                {suggestion.last ? `Last done ${daysSince(suggestion.last) === 0 ? "today" : `${daysSince(suggestion.last)} days ago`}` : "Not done yet"}
+              </div>
+            </div>
+            <StartSessionButton templateId={suggestion.t.id} label="Start" />
+          </section>
+        )}
 
-        {/* Stats — compact single row */}
-        <div className="flex items-center gap-3 text-xs text-[var(--text-35)] px-0.5">
-          <span><span className="font-bold text-[var(--text-60)]">{totalSessions}</span> workouts</span>
-          <span className="text-[var(--border)]">·</span>
-          <span><span className="font-bold text-[var(--text-60)]">{totalSets.toLocaleString()}</span> sets</span>
-          <span className="text-[var(--border)]">·</span>
-          <span><span className="font-bold text-[var(--text-60)]">{fmtVolume(totalVolume)} kg</span> volume</span>
+        <WeekView sessions={weekViewSessions} />
+
+        <div className="num flex items-center gap-3 px-1 text-[13px] text-[var(--muted)]">
+          <span><span className="font-bold text-[var(--text)]">{fourWeekCount}</span> workouts in 4 weeks</span>
+          <span aria-hidden="true">·</span>
+          <span><span className="font-bold text-[var(--text)]">{totalSessions}</span> all time</span>
         </div>
 
-        {/* Quick start */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--text-40)]">Quick Start</h2>
-            <Link href="/templates" className="text-xs text-orange-500/70 hover:text-orange-400 uppercase tracking-wider">
-              All templates →
-            </Link>
+        <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4 py-3.5" aria-labelledby="muscles-h">
+          <div className="flex items-baseline justify-between">
+            <h2 id="muscles-h" className="text-sm font-semibold">Sets per muscle · last 7 days</h2>
+            <span className="text-xs text-[var(--muted)]">aim 10–20</span>
+          </div>
+          <ul className="mt-3 space-y-2.5">
+            {setsPerGroup.map((g) => {
+              const color = g.sets === 0 ? "var(--warn)" : g.sets < 10 ? "var(--accent)" : g.sets > 20 ? "var(--accent)" : "var(--good)";
+              return (
+                <li key={g.name} className="flex items-center gap-2.5">
+                  <span className="w-[74px] text-[13px] text-[var(--text-70)]">{g.name}</span>
+                  <span className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--input-bg)]" aria-hidden="true">
+                    {/* target band 10–20 */}
+                    <span className="absolute inset-y-0 border-x border-[var(--text-25)]" style={{ left: `${(10 / maxSets) * 100}%`, width: `${(10 / maxSets) * 100}%` }} />
+                    <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(3, (g.sets / maxSets) * 100)}%`, background: color }} />
+                  </span>
+                  <span className="num w-7 text-right text-[13px] font-bold" style={{ color: g.sets === 0 ? "var(--warn)" : undefined }}>
+                    {g.sets}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {setsPerGroup.some((g) => g.sets === 0) && (
+            <p className="mt-3 text-[13px] text-[var(--text-70)]">
+              Not trained this week: {setsPerGroup.filter((g) => g.sets === 0).map((g) => g.name.toLowerCase()).join(", ")}.
+            </p>
+          )}
+        </section>
+
+        <section className="space-y-2" aria-labelledby="quick-h">
+          <div className="flex items-center justify-between px-1">
+            <h2 id="quick-h" className="text-sm font-semibold">Your routines</h2>
+            <Link href="/templates" className="text-[13px] font-semibold text-[var(--accent-text)]">All routines →</Link>
           </div>
           {templates.length === 0 ? (
-            <div className="rounded-xl border border-[var(--border)] p-6 text-center">
-              <p className="text-[var(--text-40)] text-sm">No templates yet.</p>
-              <Link href="/templates/new" className="mt-2 inline-block text-sm text-orange-500 hover:text-orange-400">
-                Create your first template →
-              </Link>
+            <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
+              <p className="text-sm text-[var(--muted)]">No routines yet.</p>
+              <Link href="/templates/new" className="mt-2 inline-block text-sm font-semibold text-[var(--accent-text)]">Create your first routine →</Link>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {templates.map((t) => (
-                <Link key={t.id} href={`/templates/${t.id}`}
-                  className="group rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 hover:border-orange-500/40 hover:bg-orange-500/5 transition-all">
-                  <div className="font-semibold text-sm truncate group-hover:text-orange-400 transition-colors">{t.name}</div>
-                  <div className="mt-1 text-xs text-[var(--text-35)]">
-                    {t.exercises.length} exercise{t.exercises.length !== 1 ? "s" : ""}
-                  </div>
+              {templates.slice(0, 6).map((t) => (
+                <Link key={t.id} href={`/templates/${t.id}`} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 hover:bg-[var(--card-hover)]">
+                  <div className="truncate text-sm font-semibold">{t.name}</div>
+                  <div className="mt-0.5 text-xs text-[var(--muted)]">{t.exercises.length} exercise{t.exercises.length !== 1 ? "s" : ""}</div>
                 </Link>
               ))}
             </div>
           )}
         </section>
 
-        {/* Recent sessions */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--text-40)]">Recent Sessions</h2>
-            <Link href="/history" className="text-xs text-orange-500/70 hover:text-orange-400 uppercase tracking-wider">
-              Full history →
-            </Link>
+        <section className="space-y-2" aria-labelledby="recent-h">
+          <div className="flex items-center justify-between px-1">
+            <h2 id="recent-h" className="text-sm font-semibold">Recent workouts</h2>
+            <Link href="/history" className="text-[13px] font-semibold text-[var(--accent-text)]">Full history →</Link>
           </div>
           {recentSessions.length === 0 ? (
-            <div className="rounded-xl border border-[var(--border)] p-6 text-center">
-              <p className="text-[var(--text-40)] text-sm">No sessions yet — start a workout to begin tracking.</p>
+            <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center text-sm text-[var(--muted)]">
+              No workouts yet — start a routine to begin tracking.
             </div>
           ) : (
-            <div className="space-y-2">
-              {recentSessions.map((s) => (
-                <Link key={s.id} href={`/sessions/${s.id}`}
-                  className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 hover:border-orange-500/30 hover:bg-orange-500/5 transition-all group">
-                  <div className="min-w-0">
-                    <div className="font-medium text-sm truncate group-hover:text-[var(--text)] transition-colors">{sessionTitle(s)}</div>
-                    <div className="mt-0.5 text-xs text-[var(--text-35)]">
-                      {new Date(s.startedAt).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
+            <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)]">
+              {recentSessions.map((s, i) => {
+                const sets = sessionSets(s);
+                const vol = sets.reduce((v, x) => v + x.reps * x.weightKg, 0);
+                return (
+                  <Link key={s.id} href={`/sessions/${s.id}`} className={`flex items-center justify-between px-4 py-3 hover:bg-[var(--card-hover)] ${i ? "border-t border-[var(--border)]" : ""}`}>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold">{sessionTitle(s)}</div>
+                      <div className="text-xs text-[var(--muted)]">
+                        {new Date(s.startedAt).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
+                      </div>
                     </div>
-                  </div>
-                  <div className="ml-4 shrink-0 text-right">
-                    <div className="text-sm font-semibold text-[var(--text-70)]">{sessionSetCount(s)} sets</div>
-                    <div className="text-xs text-[var(--text-35)]">{fmtVolume(sessionVolume(s))} kg</div>
-                  </div>
-                </Link>
-              ))}
+                    <div className="num ml-4 shrink-0 text-right">
+                      <div className="text-sm font-semibold">{sets.length} sets</div>
+                      <div className="text-xs text-[var(--muted)]">{fmtVolume(vol)} kg</div>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>
-
-        {/* Bottom nav */}
-        <nav className="grid grid-cols-4 gap-2 border-t border-[var(--border)] pt-6">
-          {[
-            { href: "/templates", label: "Templates", icon: "◈" },
-            { href: "/programs", label: "Programs", icon: "◉" },
-            { href: "/history", label: "History", icon: "◷" },
-            { href: "/progress", label: "Progress", icon: "◈" },
-          ].map(({ href, label, icon }) => (
-            <Link key={href} href={href}
-              className="flex flex-col items-center gap-1 rounded-xl border border-[var(--border)] p-3 hover:border-orange-500/40 hover:bg-orange-500/5 transition-all group">
-              <span className="text-lg text-[var(--text-25)] group-hover:text-orange-500 transition-colors">{icon}</span>
-              <span className="text-xs text-[var(--text-40)] group-hover:text-[var(--text-70)] uppercase tracking-wider">{label}</span>
-            </Link>
-          ))}
-        </nav>
-
       </div>
     </main>
   );

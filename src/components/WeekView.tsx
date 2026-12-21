@@ -76,7 +76,7 @@ export function WeekView({
   const isCurrentWeek = weekOffset === 0;
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+    <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
       {/* Header row */}
       <div className="flex items-center justify-between">
         <button

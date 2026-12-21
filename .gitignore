@@ -44,3 +44,6 @@ next-env.d.ts
 
 # local backups (personal workout data)
 /backups
+
+# local test copy of the database
+/local-test.db*
