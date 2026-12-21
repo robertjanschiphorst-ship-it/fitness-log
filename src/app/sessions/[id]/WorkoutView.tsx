@@ -71,7 +71,12 @@ export function WorkoutView({
   oftenIds: string[];
 }) {
   const router = useRouter();
-  const elapsed = useElapsed(startedAt, finishedAt);
+  const elapsedClock = useElapsed(startedAt, finishedAt);
+  // Imported workouts (e.g. LiftRep) have no recorded duration: show the date instead
+  const noDuration = !!finishedAt && new Date(finishedAt).getTime() === new Date(startedAt).getTime();
+  const elapsed = noDuration
+    ? new Date(startedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : elapsedClock;
   const firstOpen = exercises.find((e) => e.sets.length < e.targetSets)?.id ?? exercises[0]?.id ?? null;
   const [openId, setOpenId] = useState<string | null>(firstOpen);
   const [rest, setRest] = useState<RestState | null>(null);

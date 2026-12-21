@@ -5,14 +5,27 @@ import { auth } from "@/auth";
 
 export const dynamic = 'force-dynamic';
 
-export default async function HistoryPage() {
+export default async function HistoryPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const session = await auth();
   const userId = session?.user?.email ?? "";
+  const { year } = await searchParams;
+
+  // Show the last 12 months by default; older years one at a time (keeps the page light)
+  const [all, years] = await Promise.all([
+    prisma.workoutSession.count({ where: { userId } }),
+    prisma.$queryRaw<{ y: string }[]>`SELECT DISTINCT substr(startedAt, 1, 4) AS y FROM WorkoutSession WHERE userId = ${userId} ORDER BY y DESC`,
+  ]);
+  const yearNum = year && /^\d{4}$/.test(year) ? Number(year) : null;
+  const yearAgo = new Date();
+  yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+  const range = yearNum
+    ? { gte: new Date(Date.UTC(yearNum, 0, 1)), lt: new Date(Date.UTC(yearNum + 1, 0, 1)) }
+    : { gte: yearAgo };
 
   const sessions = await prisma.workoutSession.findMany({
-    where: { userId },
+    where: { userId, startedAt: range },
     orderBy: { startedAt: "desc" },
-    include: { exercises: { include: { sets: true } } },
+    include: { exercises: { select: { exerciseName: true, sets: { select: { reps: true, weightKg: true } } } } },
   });
 
   const templateNames = await prisma.workoutTemplate.findMany({ where: { userId }, select: { id: true, name: true } });
@@ -47,10 +60,10 @@ export default async function HistoryPage() {
           <div>
             <h1 className="text-3xl font-black uppercase tracking-tight">History</h1>
             <p className="mt-1 text-xs text-[var(--text-40)] uppercase tracking-wider">
-              {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
+              {all} session{all !== 1 ? "s" : ""} logged
             </p>
           </div>
-          {sessions.length > 0 && (
+          {all > 0 && (
             // Plain <a> (not Link) so the browser downloads the CSV instead of client-routing
             <a href="/api/export" download
               className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs uppercase tracking-wider text-[var(--text-50)] hover:border-orange-500/40 hover:text-orange-400 transition-all">
@@ -59,9 +72,20 @@ export default async function HistoryPage() {
           )}
         </header>
 
+        {years.length > 1 && (
+          <nav className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5" aria-label="Choose period">
+            {[{ label: "Last 12 months", href: "/history", on: !yearNum }, ...years.map(({ y }) => ({ label: y, href: `/history?year=${y}`, on: yearNum === Number(y) }))].map((c) => (
+              <Link key={c.label} href={c.href}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${c.on ? "border-transparent bg-[var(--accent)] text-white" : "border-[var(--border)] text-[var(--text-60)] hover:text-[var(--foreground)]"}`}>
+                {c.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+
         {sessions.length === 0 ? (
           <div className="rounded-xl border border-[var(--border)] p-10 text-center space-y-3">
-            <p className="text-[var(--text-40)]">No sessions logged yet.</p>
+            <p className="text-[var(--text-40)]">{all > 0 ? "No workouts in this period." : "No sessions logged yet."}</p>
             <Link href="/templates" className="text-sm text-orange-500 hover:text-orange-400">
               Start a workout →
             </Link>
@@ -77,9 +101,10 @@ export default async function HistoryPage() {
                   {monthSessions.map((s) => {
                     const sets = s.exercises.flatMap((e) => e.sets);
                     const vol = sessionVolume(s);
-                    const duration = s.finishedAt
+                    const minutes = s.finishedAt
                       ? Math.round((new Date(s.finishedAt).getTime() - new Date(s.startedAt).getTime()) / 60000)
-                      : null;
+                      : 0;
+                    const duration = minutes > 0 ? minutes : null; // imported workouts have no duration
 
                     return (
                       <div key={s.id} className="group flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-orange-500/30 transition-all">

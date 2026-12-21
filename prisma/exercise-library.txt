@@ -187,3 +187,11 @@ Turkish Get-Up | KETTLEBELL | OTHER | 1 | 0 | Shoulders; Core; Glutes
 Burpee | BODYWEIGHT | OTHER | 1 | 1 | Quads; Chest; Core
 Battle Ropes | OTHER | OTHER | 1 | 0 | Shoulders; Core
 Box Jump | BODYWEIGHT | SQUAT | 1 | 1 | Quads; Glutes; Calves
+
+## Added for the LiftRep history import
+Shoulder External Rotation | CABLE | ISOLATION | 0 | 0 | Shoulders
+Single Leg Step Down | BODYWEIGHT | SQUAT | 1 | 1 | Quads; Glutes
+Sumo Squat | BARBELL | SQUAT | 1 | 1 | Quads; Glutes; Hamstrings
+Behind Neck Press | BARBELL | VERTICAL_PUSH | 1 | 0 | Shoulders; Triceps
+Behind Neck Pulldown | CABLE | VERTICAL_PULL | 1 | 0 | Back; Biceps
+Incline Machine Fly | MACHINE | ISOLATION | 0 | 0 | Chest; Shoulders

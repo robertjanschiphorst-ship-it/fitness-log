@@ -1,0 +1,128 @@
+# LiftRep exercise → app exercise.  Format:  LiftRep name | LiftRep equipment (or *) | app exercise name
+Bench Press | Barbell | Bench Press
+Bench Press | Dumbbell | Dumbbell Bench Press
+Dumbell Press | Dumbbell | Dumbbell Bench Press
+Close Grip Bench Press | * | Close Grip Bench Press
+Incline Bench Press | Barbell | Incline Bench Press
+Incline Bench Press | Dumbbell | Incline Dumbbell Press
+Incline Dumbell Press | Dumbbell | Incline Dumbbell Press
+Incline Dumbell Press | Barbell | Incline Bench Press
+Bench Dumbbell Fly | * | Dumbbell Fly
+Incline Fly | Dumbbell | Incline Dumbbell Fly
+Incline Fly | Lever | Incline Machine Fly
+Cable Fly | * | Cable Fly
+Chest Fly | * | Cable Fly
+Pec Deck | * | Pec Deck
+Dip | * | Dip
+Chest Dip | * | Dip
+Push Up | * | Push-Up
+Push-up | * | Push-Up
+Pullover | * | Dumbbell Pullover
+Dumbbell Pull Over | * | Dumbbell Pullover
+Military Press | * | Overhead Press
+Overhead Press | * | Overhead Press
+Shoulder Press | Barbell | Overhead Press
+Shoulder Press | Dumbbell | Dumbbell Shoulder Press
+Behind Neck Press | * | Behind Neck Press
+Arnold Press | * | Arnold Press
+Lateral Raise | Dumbbell | Lateral Raise
+Lateral Raise | Cable | Cable Lateral Raise
+Dumbbell Lateral Raise | * | Lateral Raise
+Front Raise | * | Front Raise
+Shoulder Fly | Machine | Machine Lateral Raise
+Upright Row | * | Upright Row
+Rear Delt Fly | Cable | Cable Rear Delt Fly
+Rear Delt Raise | Dumbbell | Rear Delt Fly
+Rear Delt Pull | Cable | Cable Rear Delt Fly
+Face Pull | * | Face Pull
+Upright Shoulder External Rotation | * | Shoulder External Rotation
+Shoulder External Rotation | * | Shoulder External Rotation
+Shrug | Dumbbell | Dumbbell Shrug
+Squat | Barbell | Back Squat
+Back Squat | * | Back Squat
+Squat | Bodyweight/Weighted | Bodyweight Squat
+Bodyweight Box Squat | * | Bodyweight Squat
+Sumo Squat | * | Sumo Squat
+Front Squat | * | Front Squat
+Hack Squat | * | Hack Squat
+Seated Leg Press | * | Leg Press
+Leg Press | * | Leg Press
+Leg Extension | * | Leg Extension
+Alternating Lunge | Barbell | Barbell Lunge
+Alternating Lunge | Dumbbell | Dumbbell Lunge
+Alternating Lunge | Bodyweight/Weighted | Dumbbell Lunge
+Walking Lunge | * | Walking Lunge
+Bulgarian Squat | * | Bulgarian Split Squat
+Single-Leg Step Down | * | Single Leg Step Down
+Deadlift | * | Deadlift
+Romanian Deadlift | * | Romanian Deadlift
+Romanian Deadlify | * | Romanian Deadlift
+Stiff-leg Deadlift | * | Stiff Leg Deadlift
+Single Leg Dumbell Romanian Deadlift | * | Single Leg Romanian Deadlift
+Single Leg Romanian Deadlift | * | Single Leg Romanian Deadlift
+Leg Curl | Cable | Leg Curl (Standing)
+Hamstring Curl | Cable | Leg Curl (Standing)
+Hamstring Curl | Lever | Leg Curl (Seated)
+Glute-Ham Raise | * | Glute Ham Raise
+Glute Bridge | Barbell | Barbell Glute Bridge
+Glute Bridge | Bodyweight/Weighted | Glute Bridge
+Hip Raise | Barbell | Hip Thrust
+Back Extension | * | Back Extension
+Standing Calf Raise | Smith | Calf Raise (Smith Machine)
+Standing Calf Raise | * | Calf Raise (Standing)
+Safety Calf Raise | * | Calf Raise (Standing)
+Seated Calf Extension | * | Calf Raise (Seated)
+Seated Calf Raise | * | Calf Raise (Seated)
+Assisted Pull Up | * | Assisted Pull-Up
+Assisted Pullup | * | Assisted Pull-Up
+Wide Grip Pullup | * | Pull-Up
+Narrow Grip Pullup | * | Pull-Up
+Pull ups | * | Pull-Up
+Chin Up | * | Chin-Up
+Lat Pull Down | * | Lat Pulldown
+Lat Pulldown | * | Lat Pulldown
+Behind Neck Pulldown | * | Behind Neck Pulldown
+Rear Pulldown | * | Behind Neck Pulldown
+Straight-arm Pulldown | * | Straight Arm Pulldown
+Bent-over Row | * | Barbell Row
+Bentover Barbell Row | * | Barbell Row
+Single Arm Dumbell Row | * | Dumbbell Row
+Seated Cable Row | * | Seated Cable Row
+Seated Row | * | Seated Cable Row
+Seated Low Row | * | Seated Cable Row
+Neutral Grip Row | * | Seated Cable Row
+Barbell Curl | * | Barbell Curl
+Curl | Barbell | Barbell Curl
+Curl | Dumbbell | Dumbbell Curl
+Bicep Curl | * | Dumbbell Curl
+Seated Dumbbell Curl | * | Dumbbell Curl
+Dumbbell Twist Bicep Curl | * | Dumbbell Curl
+Incline Dumbell Curl | * | Incline Dumbbell Curl
+Hammer Curl | * | Hammer Curl
+Hammer Curl (1,1,2) | * | Hammer Curl
+Wide Grip Curl | * | EZ Bar Curl
+Close Grip Curl | * | EZ Bar Curl
+Ez Bar Curl (Neutral) | * | EZ Bar Curl
+Concentration Curl | * | Concentration Curl
+Spider Curl | * | Spider Curl
+Standing Bicep Cable Curl | * | Cable Curl
+Skull Crusher | Dumbbell | Dumbbell Skullcrusher
+Skull Crusher | EZ Curl Bar | EZ Bar Skullcrusher
+Lying Triceps Extension | * | Skullcrusher
+Tricep Press Down | * | Triceps Pushdown
+Triceps Pressdown | * | Triceps Pushdown
+Pushdown | * | Triceps Pushdown
+Triceps Rope Pulldown | * | Rope Triceps Pushdown
+Rope Triceps Extention | * | Overhead Triceps Extension
+Triceps Extension | * | Overhead Triceps Extension
+Overhead Triceps Extension | Lever | Overhead Triceps Extension
+Overhead Triceps Extension | Dumbbell | Overhead Dumbbell Triceps Extension
+Crunch | * | Crunch
+Abs | * | Crunch
+Kneeling Crunch | * | Cable Crunch
+Leg Raise | * | Lying Leg Raise
+Hanging Leg Raise | * | Hanging Leg Raise
+Plank | * | Plank
+Plank Hold | * | Plank
+Side Plank | * | Side Plank
+Twist | Cable | Cable Woodchopper
