@@ -43,11 +43,20 @@ export default async function HistoryPage() {
           <Link href="/" className="text-xs text-[var(--text-30)] hover:text-[var(--text-60)] uppercase tracking-wider">← Home</Link>
         </div>
 
-        <header>
-          <h1 className="text-3xl font-black uppercase tracking-tight">History</h1>
-          <p className="mt-1 text-xs text-[var(--text-40)] uppercase tracking-wider">
-            {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
-          </p>
+        <header className="flex items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-black uppercase tracking-tight">History</h1>
+            <p className="mt-1 text-xs text-[var(--text-40)] uppercase tracking-wider">
+              {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
+            </p>
+          </div>
+          {sessions.length > 0 && (
+            // Plain <a> (not Link) so the browser downloads the CSV instead of client-routing
+            <a href="/api/export" download
+              className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs uppercase tracking-wider text-[var(--text-50)] hover:border-orange-500/40 hover:text-orange-400 transition-all">
+              ↓ Export CSV
+            </a>
+          )}
         </header>
 
         {sessions.length === 0 ? (

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "backup": "node --env-file=.env.local scripts/backup.js"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",
