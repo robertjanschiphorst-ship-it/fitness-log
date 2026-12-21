@@ -31,7 +31,8 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
 
   const exercises: WorkoutExercise[] = await Promise.all(
     session.exercises.map(async (se) => {
-      const prevSession = await prisma.workoutSession.findFirst({
+      const [prevSession, pr] = await Promise.all([
+      prisma.workoutSession.findFirst({
         where: {
           userId,
           id: { not: session.id },
@@ -45,13 +46,13 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
             include: { sets: { orderBy: { setNumber: "asc" } } },
           },
         },
-      });
-      const prevSets = prevSession?.exercises.flatMap((e) => e.sets) ?? [];
-
-      const pr = await prisma.set.aggregate({
+      }),
+      prisma.set.aggregate({
         where: { sessionExercise: { exerciseId: se.exerciseId, session: { userId, id: { not: session.id } } } },
         _max: { weightKg: true },
-      });
+      }),
+      ]);
+      const prevSets = prevSession?.exercises.flatMap((e) => e.sets) ?? [];
 
       const prevTop = prevSets.length ? Math.max(...prevSets.map((s) => s.weightKg)) : null;
       return {
