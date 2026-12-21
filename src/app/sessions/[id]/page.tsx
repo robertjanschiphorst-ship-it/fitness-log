@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { bestE1rm } from "@/lib/training";
+import { bestE1rm, findVariants } from "@/lib/training";
 import { WorkoutView, type WorkoutExercise, type LibraryExercise } from "./WorkoutView";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +29,17 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     ? await prisma.workoutTemplate.findFirst({ where: { id: session.templateId, userId }, select: { name: true } })
     : null;
 
+  // Exercise library for "add exercise", plus the ones you do most often
+  const libraryRaw = await prisma.exercise.findMany({
+    orderBy: { name: "asc" },
+    include: { muscleGroups: { include: { muscleGroup: true } } },
+  });
+  const library: LibraryExercise[] = libraryRaw.map((e) => ({
+    id: e.id,
+    name: e.name,
+    equipment: e.equipment,
+    muscles: e.muscleGroups.map((m) => m.muscleGroup.name),
+  }));
   const exercises: WorkoutExercise[] = await Promise.all(
     session.exercises.map(async (se) => {
       const [prevSession, pr] = await Promise.all([
@@ -61,6 +72,9 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         name: se.exerciseName ?? se.exercise.name,
         equipment: se.exercise.equipment,
         muscles: se.exercise.muscleGroups.map((m) => m.muscleGroup.name),
+        variants: findVariants({ id: se.exerciseId, name: se.exercise.name, equipment: se.exercise.equipment }, library).map(
+          (v) => ({ id: v.id, name: v.name, equipment: v.equipment })
+        ),
         targetSets: se.targetSets,
         repRangeMin: se.repRangeMin,
         repRangeMax: se.repRangeMax,
@@ -79,17 +93,6 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     })
   );
 
-  // Exercise library for "add exercise", plus the ones you do most often
-  const libraryRaw = await prisma.exercise.findMany({
-    orderBy: { name: "asc" },
-    include: { muscleGroups: { include: { muscleGroup: true } } },
-  });
-  const library: LibraryExercise[] = libraryRaw.map((e) => ({
-    id: e.id,
-    name: e.name,
-    equipment: e.equipment,
-    muscles: e.muscleGroups.map((m) => m.muscleGroup.name),
-  }));
   const usage = await prisma.sessionExercise.groupBy({
     by: ["exerciseId"],
     where: { session: { userId } },

@@ -49,6 +49,9 @@ export const EQUIPMENT_LABEL: Record<string, string> = {
   OTHER: "Other",
 };
 
+/** Order of the equipment buttons on the switch */
+export const EQUIPMENT_ORDER = Object.keys(EQUIPMENT_LABEL);
+
 export const RPE_MEANING: Record<number, string> = {
   5: "Easy — 5 or more reps left",
   6: "Fairly easy — about 4 reps left",
@@ -64,4 +67,36 @@ export function fmtKg(v: number): string {
 
 export function fmtVolume(v: number): string {
   return v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0);
+}
+
+// ── Equipment variants (Barbell ⇄ Dumbbell switch) ─────────────────────────
+// Names that are the "same movement" but don't share a base name
+const VARIANT_ALIASES: Record<string, string> = {
+  "incline dumbbell press": "incline bench press",
+  "dumbbell shoulder press": "overhead press",
+  "dumbbell skullcrusher": "skullcrusher",
+  "ez bar skullcrusher": "skullcrusher",
+  "dumbbell shrug": "shrug",
+  "barbell shrug": "shrug",
+};
+const EQUIPMENT_WORDS = /\b(barbell|dumbbell|cable|machine|smith machine|smith|ez bar|kettlebell)\b/g;
+
+/** "Dumbbell Bench Press" and "Bench Press" share the key "bench press". */
+export function variantKey(name: string): string {
+  const n = name.toLowerCase().trim();
+  if (VARIANT_ALIASES[n]) return VARIANT_ALIASES[n];
+  return n.replace(/\(.*?\)/g, "").replace(EQUIPMENT_WORDS, "").replace(/\s+/g, " ").trim();
+}
+
+/** Other library exercises that are the same movement with different equipment (one per equipment type). */
+type VariantLike = { id: string; name: string; equipment: string };
+export function findVariants<T extends VariantLike>(ex: VariantLike, library: T[]): T[] {
+  const key = variantKey(ex.name);
+  if (!key) return [];
+  const byEquipment = new Map<string, T>();
+  for (const e of library) {
+    if (e.id === ex.id || e.equipment === ex.equipment || variantKey(e.name) !== key) continue;
+    if (!byEquipment.has(e.equipment)) byEquipment.set(e.equipment, e);
+  }
+  return Array.from(byEquipment.values());
 }

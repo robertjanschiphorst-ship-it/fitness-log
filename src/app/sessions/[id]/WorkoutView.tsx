@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { e1rm, fmtKg, fmtVolume, weightStep } from "@/lib/training";
+import { EQUIPMENT_LABEL, EQUIPMENT_ORDER, e1rm, fmtKg, fmtVolume, weightStep } from "@/lib/training";
 import { RestSheet } from "./RestSheet";
 import { AddExerciseSheet } from "./AddExerciseSheet";
 import { FinishWorkoutButton } from "./FinishWorkoutButton";
@@ -15,6 +15,8 @@ export type WorkoutExercise = {
   name: string;
   equipment: string;
   muscles: string[];
+  /** Same movement with other equipment, for the Barbell ⇄ Dumbbell switch */
+  variants: { id: string; name: string; equipment: string }[];
   targetSets: number;
   repRangeMin: number;
   repRangeMax: number;
@@ -135,7 +137,7 @@ export function WorkoutView({
             </Link>
             <div className="min-w-0 text-center">
               <div className="truncate text-[15px] font-semibold">{title}</div>
-              <div className="num text-[13px] text-[var(--muted)]">
+              <div className="num text-[13px] text-[var(--muted)]" suppressHydrationWarning>
                 {elapsed}
                 {exercises.length > 0 && openIndex >= 0 ? ` · exercise ${openIndex + 1} of ${exercises.length}` : ""}
               </div>
@@ -177,7 +179,7 @@ export function WorkoutView({
           {finishedAt && totalSets > 0 && (
             <div className="rounded-3xl border border-[var(--good-line)] bg-[var(--good-soft)] p-4">
               <div className="text-sm font-bold text-[var(--good)]">Workout complete</div>
-              <div className="num mt-1 text-[var(--good-text)]">
+              <div className="num mt-1 text-[var(--good-text)]" suppressHydrationWarning>
                 {elapsed} · {totalSets} sets · {fmtVolume(totalVolume)} kg moved
               </div>
             </div>
@@ -197,7 +199,7 @@ export function WorkoutView({
           {exercises.map((ex) =>
             ex.id === openId ? (
               <ExerciseCard
-                key={ex.id}
+                key={`${ex.id}-${ex.exerciseId}`}
                 ex={ex}
                 finished={!!finishedAt}
                 onLogged={(r) => {
@@ -205,6 +207,7 @@ export function WorkoutView({
                   router.refresh();
                 }}
                 onCollapse={() => setOpenId(null)}
+                onSwapped={() => router.refresh()}
               />
             ) : (
               <CollapsedExercise key={ex.id} ex={ex} onOpen={() => setOpenId(ex.id)} />
@@ -347,12 +350,32 @@ function ExerciseCard({
   finished,
   onLogged,
   onCollapse,
+  onSwapped,
 }: {
   ex: WorkoutExercise;
   finished: boolean;
   onLogged: (r: RestState) => void;
   onCollapse: () => void;
+  onSwapped: () => void;
 }) {
+  const [swapping, setSwapping] = useState<string | null>(null);
+  async function swapTo(exerciseId: string) {
+    if (swapping) return;
+    setSwapping(exerciseId);
+    setError(null);
+    try {
+      const res = await fetch("/api/sessions/swap-exercise", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionExerciseId: ex.id, exerciseId }),
+      });
+      if (!res.ok) throw new Error("Could not switch the exercise");
+      onSwapped();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not switch the exercise");
+      setSwapping(null);
+    }
+  }
   const last = ex.sets[ex.sets.length - 1];
   const [weight, setWeight] = useState<number>(last?.weightKg ?? ex.defaultWeight);
   const [reps, setReps] = useState<number>(last?.reps ?? ex.defaultReps);
@@ -424,6 +447,31 @@ function ExerciseCard({
               Target {ex.targetSets} × {ex.repRangeMin}–{ex.repRangeMax}
             </span>
           </div>
+          {ex.variants.length > 0 && !finished && (
+            <div role="radiogroup" aria-label="Equipment" className="mt-3 inline-flex rounded-full bg-[var(--input-bg)] p-1">
+              {[{ id: ex.exerciseId, name: ex.name, equipment: ex.equipment }, ...ex.variants]
+                .sort((a, b) => EQUIPMENT_ORDER.indexOf(a.equipment) - EQUIPMENT_ORDER.indexOf(b.equipment))
+                .map((v) => {
+                const on = v.id === ex.exerciseId;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    aria-label={`${EQUIPMENT_LABEL[v.equipment] ?? v.equipment}: ${v.name}`}
+                    disabled={on || !!swapping}
+                    onClick={() => swapTo(v.id)}
+                    className={`min-h-9 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold transition-colors ${
+                      on ? "bg-[var(--accent)] text-white" : "text-[var(--text-70)] hover:text-[var(--foreground)]"
+                    } ${swapping === v.id ? "opacity-60" : ""}`}
+                  >
+                    {EQUIPMENT_LABEL[v.equipment] ?? v.equipment}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
         <button onClick={onCollapse} aria-label={`Collapse ${ex.name}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[var(--muted)] hover:bg-[var(--card)]">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 15l-6-6-6 6" /></svg>
