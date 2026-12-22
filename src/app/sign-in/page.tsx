@@ -1,6 +1,8 @@
 import { signIn } from "@/auth";
+import { nextPage } from "@/lib/next-page";
 
-export default function SignInPage() {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  const redirectTo = nextPage((await searchParams).next);
   return (
     <main className="min-h-screen flex items-center justify-center p-6 bg-[#0d0d0f]">
       <div className="w-full max-w-sm space-y-8 text-center">
@@ -21,7 +23,7 @@ export default function SignInPage() {
           <form
             action={async () => {
               "use server";
-              await signIn("google", { redirectTo: "/" });
+              await signIn("google", { redirectTo });
             }}
           >
             <button

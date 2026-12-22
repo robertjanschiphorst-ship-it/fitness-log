@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -21,7 +22,7 @@ async function turnOff() {
 }
 
 export default async function WeighInsPage() {
-  const userId = await requireUser();
+  const userId = await requireUser("/connect/weight");
   const [on, last, count] = await Promise.all([
     hasWeightKey(userId),
     prisma.bodyEntry.findFirst({ where: { userId }, orderBy: { date: "desc" } }),
@@ -30,6 +31,7 @@ export default async function WeighInsPage() {
   return (
     <main className="flex min-h-screen items-center justify-center p-5">
       <div className="w-full max-w-sm space-y-5 rounded-[28px] border border-[var(--border)] bg-[var(--card)] p-6">
+        <Link href="/" className="-my-2 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-text)]">← Back</Link>
         <h1 className="display text-2xl font-bold">Weigh-ins from your iPhone</h1>
         <p className="text-[var(--muted)]">
           {last ? `Latest: ${last.weightKg} kg${last.bodyFatPct != null ? `, ${last.bodyFatPct}% body fat` : ""} on ${last.date}. ${count} days in total.` : "No weigh-ins yet."}

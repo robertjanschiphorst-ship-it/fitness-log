@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { nextPage } from "@/lib/next-page";
 
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -33,7 +34,10 @@ export default function proxy(request: NextRequest) {
     request.cookies.has("authjs.session-token");
 
   if (!hasSession) {
-    return NextResponse.redirect(new URL("/sign-in", request.url));
+    const signIn = new URL("/sign-in", request.url);
+    const next = nextPage(pathname);
+    if (next !== "/") signIn.searchParams.set("next", next);
+    return NextResponse.redirect(signIn);
   }
 
   return NextResponse.next();

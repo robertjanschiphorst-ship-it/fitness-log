@@ -15,7 +15,7 @@ export default async function Home() {
   const userId = await requireUser();
   const now = new Date();
 
-  const [recentSessions, templates, totalSessions, weekViewRaw, lastWeekSets, fourWeekCount] = await Promise.all([
+  const [recentSessions, templates, totalSessions, weekViewRaw, lastWeekSets, fourWeekCount, lastWeighIn] = await Promise.all([
     prisma.workoutSession.findMany({
       where: { userId },
       orderBy: { startedAt: "desc" },
@@ -33,6 +33,7 @@ export default async function Home() {
       select: { sessionExercise: { select: { exercise: { select: { muscleGroups: { select: { muscleGroup: { select: { name: true } } } } } } } } },
     }),
     prisma.workoutSession.count({ where: { userId, startedAt: { gte: new Date(now.getTime() - 28 * DAY) } } }),
+    prisma.bodyEntry.findFirst({ where: { userId }, orderBy: { date: "desc" } }),
   ]);
 
   const weekViewSessions = weekViewRaw.map((s) => ({ id: s.id, isoDate: s.startedAt.toISOString() }));
@@ -118,6 +119,18 @@ export default async function Home() {
           <span aria-hidden="true">·</span>
           <span><span className="font-bold text-[var(--text)]">{totalSessions}</span> all time</span>
         </div>
+
+        <Link href="/connect/weight" className="flex min-h-14 items-center justify-between gap-3 rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 hover:bg-[var(--card-hover)]">
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Weigh-ins</span>
+            <span className="block text-[13px] text-[var(--muted)]">
+              {lastWeighIn
+                ? `${lastWeighIn.weightKg} kg on ${new Date(`${lastWeighIn.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+                : "Connect your iPhone"}
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-[var(--accent-text)]">→</span>
+        </Link>
 
         <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4 py-3.5" aria-labelledby="muscles-h">
           <div className="flex items-baseline justify-between">
