@@ -6,6 +6,7 @@ export default function proxy(request: NextRequest) {
   // The Claude connector checks its own keys (see src/lib/connector.ts), not the browser cookie
   if (
     pathname === "/api/mcp" ||
+    pathname === "/api/weight" ||
     pathname === "/api/oauth/token" ||
     pathname === "/api/oauth/register" ||
     pathname === "/connect/claude" ||

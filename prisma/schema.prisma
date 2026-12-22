@@ -214,7 +214,7 @@ model ProgramWorkoutExercise {
 model ConnectorToken {
   id            String    @id @default(cuid())
   hash          String    @unique
-  kind          String // "code" | "access" | "refresh"
+  kind          String // "code" | "access" | "refresh" | "weight"
   grantId       String // everything issued from one approval; deleting it disconnects
   userId        String
   clientId      String
@@ -226,4 +226,17 @@ model ConnectorToken {
 
   @@index([grantId])
   @@index([userId])
+}
+
+/// One weigh-in per day, sent by the iPhone shortcut (Apple Health) or imported.
+model BodyEntry {
+  id         String   @id @default(cuid())
+  userId     String
+  date       String // local calendar day, YYYY-MM-DD
+  weightKg   Float
+  bodyFatPct Float?
+  source     String   @default("")
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@unique([userId, date])
 }

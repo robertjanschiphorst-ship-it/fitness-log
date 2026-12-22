@@ -69,7 +69,7 @@ export function callbackUrl(params: Record<string, string | null>): string {
 
 type Grant = { grantId: string; userId: string; clientId: string; resource: string };
 
-async function issue(kind: "code" | "access" | "refresh", grant: Grant, ttl: number, codeChallenge?: string) {
+async function issue(kind: "code" | "access" | "refresh" | "weight", grant: Grant, ttl: number, codeChallenge?: string) {
   const token = randomBytes(32).toString("base64url");
   await prisma.connectorToken.create({
     data: {
@@ -125,15 +125,31 @@ export async function refresh(token: string, clientId: string, resource: string)
 }
 
 /** The signed-in owner behind a request from Claude, or null. */
-export async function userFromBearer(req: Request): Promise<string | null> {
+export const userFromBearer = (req: Request) => userFromKey(req, "access", resourceOf(originOf(req)));
+
+async function userFromKey(req: Request, kind: "access" | "weight", resource: string): Promise<string | null> {
   const m = /^Bearer ([A-Za-z0-9_-]{43})$/i.exec(req.headers.get("authorization") ?? "");
   if (!m) return null;
   const row = await prisma.connectorToken.findUnique({ where: { hash: sha256(m[1]) } });
-  if (!row || row.kind !== "access" || row.expiresAt <= new Date()) return null;
-  if (row.resource !== resourceOf(originOf(req)) || !isAllowedEmail(row.userId)) return null;
+  if (!row || row.kind !== kind || row.expiresAt <= new Date()) return null;
+  if (row.resource !== resource || !isAllowedEmail(row.userId)) return null;
   return row.userId;
 }
 
 export const isConnected = async (userId: string) =>
   (await prisma.connectorToken.count({ where: { userId, kind: "refresh", usedAt: null, expiresAt: { gt: new Date() } } })) > 0;
-export const disconnect = (userId: string) => prisma.connectorToken.deleteMany({ where: { userId } });
+export const disconnect = (userId: string) =>
+  prisma.connectorToken.deleteMany({ where: { userId, kind: { in: ["code", "access", "refresh"] } } });
+
+/** The iPhone shortcut's key: separate from Claude's, and only good for adding weigh-ins. One at a time. */
+const WEIGHT_KEY_TTL = 5 * 365 * 24 * 60 * MINUTE;
+const weightAddress = (origin: string) => `${origin}/api/weight`;
+
+export const removeWeightKey = (userId: string) => prisma.connectorToken.deleteMany({ where: { userId, kind: "weight" } });
+export const hasWeightKey = async (userId: string) =>
+  (await prisma.connectorToken.count({ where: { userId, kind: "weight", expiresAt: { gt: new Date() } } })) > 0;
+export async function createWeightKey(userId: string, origin: string) {
+  await removeWeightKey(userId);
+  return issue("weight", { grantId: randomUUID(), userId, clientId: "iphone", resource: weightAddress(origin) }, WEIGHT_KEY_TTL);
+}
+export const userFromWeightKey = (req: Request) => userFromKey(req, "weight", weightAddress(originOf(req)));

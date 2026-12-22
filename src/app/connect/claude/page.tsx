@@ -41,9 +41,9 @@ export default async function ConnectClaudePage({ searchParams }: { searchParams
 
   if (request) {
     return (
-      <Card title="Let Claude read your workouts?">
+      <Card title="Let Claude read your fitness log?">
         <ul className="list-disc space-y-1 pl-5 text-[var(--text-70)]">
-          <li>Claude can see your workouts, exercises and routines.</li>
+          <li>Claude can see your workouts, exercises, routines and weigh-ins.</li>
           <li>Claude can’t change or delete anything.</li>
           <li>You can disconnect at any time on this page.</li>
         </ul>
@@ -67,7 +67,7 @@ export default async function ConnectClaudePage({ searchParams }: { searchParams
   const connected = await isConnected(email);
   return (
     <Card title="Claude connector">
-      <p className="text-[var(--muted)]">{connected ? "Claude is connected and can read your workouts." : "Claude is not connected."}</p>
+      <p className="text-[var(--muted)]">{connected ? "Claude is connected and can read your fitness log." : "Claude is not connected."}</p>
       {connected ? (
         <form action={async () => {
           "use server";
