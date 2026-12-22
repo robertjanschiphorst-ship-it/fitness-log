@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/user";
 import { ExercisePicker } from "./ExercisePicker";
 import { StartSessionButton } from "./StartSessionButton";
 
@@ -8,15 +9,17 @@ export const dynamic = 'force-dynamic';
 
 async function removeExercise(formData: FormData) {
   "use server";
+  const userId = await requireUser();
   const templateExerciseId = String(formData.get("templateExerciseId") ?? "");
   const templateId = String(formData.get("templateId") ?? "");
   if (!templateExerciseId) return;
-  await prisma.templateExercise.delete({ where: { id: templateExerciseId } });
+  await prisma.templateExercise.deleteMany({ where: { id: templateExerciseId, template: { userId } } });
   redirect(`/templates/${templateId}`);
 }
 
 async function addExercise(formData: FormData) {
   "use server";
+  const userId = await requireUser();
 
   const templateId = String(formData.get("templateId") ?? "");
   const exerciseId = String(formData.get("exerciseId") ?? "");
@@ -25,6 +28,10 @@ async function addExercise(formData: FormData) {
   const repRangeMax = Number(formData.get("repRangeMax") ?? 12);
 
   if (!templateId || !exerciseId) return;
+
+  // Only change your own routines
+  const own = await prisma.workoutTemplate.findFirst({ where: { id: templateId, userId }, select: { id: true } });
+  if (!own) return;
 
   const last = await prisma.templateExercise.findFirst({
     where: { templateId },
@@ -51,10 +58,11 @@ export default async function TemplateDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const userId = await requireUser();
   const { id } = await params;
 
-  const template = await prisma.workoutTemplate.findUnique({
-    where: { id },
+  const template = await prisma.workoutTemplate.findFirst({
+    where: { id, userId },
     include: {
       exercises: {
         orderBy: { sortOrder: "asc" },

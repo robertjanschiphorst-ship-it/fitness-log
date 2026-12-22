@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WeekView } from "@/components/WeekView";
 import { StartSessionButton } from "@/app/templates/[id]/StartSessionButton";
-import { auth, signOut } from "@/auth";
+import { signOut } from "@/auth";
+import { requireUser } from "@/lib/user";
 import { DISPLAY_GROUPS, fmtVolume } from "@/lib/training";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +12,7 @@ export const dynamic = "force-dynamic";
 const DAY = 86_400_000;
 
 export default async function Home() {
-  const session = await auth();
-  const userId = session?.user?.email ?? "";
+  const userId = await requireUser();
   const now = new Date();
 
   const [recentSessions, templates, totalSessions, weekViewRaw, lastWeekSets, fourWeekCount] = await Promise.all([

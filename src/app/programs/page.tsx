@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/user";
 import UseProgramButton from "./use-program-button";
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,7 @@ const GOAL_COLOR: Record<string, string> = {
 };
 
 export default async function ProgramsPage() {
+  await requireUser();
   const programs = await prisma.program.findMany({
     orderBy: { name: "asc" },
   });

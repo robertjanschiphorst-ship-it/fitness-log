@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireUser } from "@/lib/user";
 import { bestE1rm, findVariants } from "@/lib/training";
 import { WorkoutView, type WorkoutExercise, type LibraryExercise } from "./WorkoutView";
 
@@ -8,8 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const authSession = await auth();
-  const userId = authSession?.user?.email ?? "";
+  const userId = await requireUser();
 
   const session = await prisma.workoutSession.findFirst({
     where: { id, userId },

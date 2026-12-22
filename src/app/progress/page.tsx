@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ProgressChart } from "./ProgressChart";
-import { auth } from "@/auth";
+import { requireUser } from "@/lib/user";
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProgressPage() {
-  const session = await auth();
-  const userId = session?.user?.email ?? "";
+  const userId = await requireUser();
 
   const sessionExercises = await prisma.sessionExercise.findMany({
     where: { session: { userId } },

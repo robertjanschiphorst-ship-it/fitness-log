@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { DeleteSessionButton } from "./DeleteSessionButton";
-import { auth } from "@/auth";
+import { requireUser } from "@/lib/user";
 
 export const dynamic = 'force-dynamic';
 
 export default async function HistoryPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
-  const session = await auth();
-  const userId = session?.user?.email ?? "";
+  const userId = await requireUser();
   const { year } = await searchParams;
 
   // Show the last 12 months by default; older years one at a time (keeps the page light)

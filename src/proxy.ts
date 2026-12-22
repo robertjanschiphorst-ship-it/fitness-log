@@ -16,10 +16,9 @@ export default function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Always allow: auth endpoints, sign-in page, migration route, Next.js internals
+  // Always allow: auth endpoints, sign-in page, Next.js internals
   if (
     pathname.startsWith("/api/auth") ||
-    pathname.startsWith("/api/migrate") ||
     pathname === "/sign-in" ||
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico"

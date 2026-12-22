@@ -17,8 +17,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "templateId required" }, { status: 400 });
     }
 
-const template = await prisma.workoutTemplate.findUnique({
-  where: { id: templateId },
+const template = await prisma.workoutTemplate.findFirst({
+  where: { id: templateId, userId },
   include: {
     exercises: {
       orderBy: { sortOrder: "asc" },

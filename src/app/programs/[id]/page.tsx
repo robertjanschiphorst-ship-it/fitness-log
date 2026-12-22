@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/user";
 import UseProgramButton from "../use-program-button";
 
 export const dynamic = 'force-dynamic';
@@ -28,6 +29,7 @@ export default async function ProgramDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireUser();
   const { id } = await params;
 
   const program = await prisma.program.findUnique({

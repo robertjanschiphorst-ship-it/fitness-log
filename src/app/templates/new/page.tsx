@@ -2,15 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { TemplateType } from "@prisma/client";
-import { auth } from "@/auth";
+import { requireUser } from "@/lib/user";
 
 export const dynamic = 'force-dynamic';
 
 async function createTemplate(formData: FormData) {
   "use server";
 
-  const session = await auth();
-  const userId = session?.user?.email ?? "";
+  const userId = await requireUser();
 
   const name = String(formData.get("name") ?? "").trim();
   const templateType = String(formData.get("templateType") ?? "OTHER") as TemplateType;
@@ -24,7 +23,8 @@ async function createTemplate(formData: FormData) {
   redirect(`/templates`);
 }
 
-export default function NewTemplatePage() {
+export default async function NewTemplatePage() {
+  await requireUser();
   return (
     <main className="min-h-screen p-6">
       <div className="mx-auto max-w-xl space-y-6">

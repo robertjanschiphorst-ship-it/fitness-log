@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { DeleteTemplateButton } from "./DeleteTemplateButton";
-import { auth } from "@/auth";
+import { requireUser } from "@/lib/user";
 
 export const dynamic = 'force-dynamic';
 
 export default async function TemplatesPage() {
-  const session = await auth();
-  const userId = session?.user?.email ?? "";
+  const userId = await requireUser();
 
   const templates = await prisma.workoutTemplate.findMany({
     where: { userId },
