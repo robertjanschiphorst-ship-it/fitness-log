@@ -57,7 +57,7 @@ async function main() {
   // 1. Every table, raw
   const tables = (
     await db.execute(
-      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name"
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name <> 'ConnectorToken' ORDER BY name"
     )
   ).rows.map((r) => r.name);
 

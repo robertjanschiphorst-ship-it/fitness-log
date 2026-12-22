@@ -3,6 +3,19 @@ import { NextRequest, NextResponse } from "next/server";
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // The Claude connector checks its own keys (see src/lib/connector.ts), not the browser cookie
+  if (
+    pathname === "/api/mcp" ||
+    pathname === "/api/oauth/token" ||
+    pathname === "/api/oauth/register" ||
+    pathname === "/connect/claude" ||
+    pathname === "/.well-known/oauth-authorization-server" ||
+    pathname === "/.well-known/oauth-protected-resource" ||
+    pathname === "/.well-known/oauth-protected-resource/api/mcp"
+  ) {
+    return NextResponse.next();
+  }
+
   // Always allow: auth endpoints, sign-in page, migration route, Next.js internals
   if (
     pathname.startsWith("/api/auth") ||

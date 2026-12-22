@@ -209,3 +209,21 @@ model ProgramWorkoutExercise {
 
   @@unique([programWorkoutId, sortOrder])
 }
+
+/// Keys for the Claude connector. Only SHA-256 hashes are stored, never the keys themselves.
+model ConnectorToken {
+  id            String    @id @default(cuid())
+  hash          String    @unique
+  kind          String // "code" | "access" | "refresh"
+  grantId       String // everything issued from one approval; deleting it disconnects
+  userId        String
+  clientId      String
+  resource      String
+  codeChallenge String?
+  createdAt     DateTime  @default(now())
+  expiresAt     DateTime
+  usedAt        DateTime?
+
+  @@index([grantId])
+  @@index([userId])
+}

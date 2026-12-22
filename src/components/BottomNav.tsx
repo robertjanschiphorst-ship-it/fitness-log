@@ -43,7 +43,7 @@ const TABS = [
 /** Phone-style tab bar. Hidden on sign-in and while logging a workout (that screen has its own controls). */
 export function BottomNav() {
   const pathname = usePathname() ?? "/";
-  if (pathname === "/sign-in" || pathname.startsWith("/sessions/")) return null;
+  if (pathname === "/sign-in" || pathname.startsWith("/connect") || pathname.startsWith("/sessions/")) return null;
 
   return (
     <>
