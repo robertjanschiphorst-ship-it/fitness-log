@@ -1,5 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { originOf, SCOPE, userFromBearer } from "@/lib/connector";
+import { maySuggest, originOf, SCOPE, userFromBearer } from "@/lib/connector";
 import { createServer } from "@/lib/connector-tools";
 
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const userId = await userFromBearer(req);
   if (!userId) return unauthorized(req);
 
-  const server = createServer(userId);
+  const server = createServer(userId, await maySuggest(userId));
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   try {

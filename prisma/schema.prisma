@@ -214,7 +214,7 @@ model ProgramWorkoutExercise {
 model ConnectorToken {
   id            String    @id @default(cuid())
   hash          String    @unique
-  kind          String // "code" | "access" | "refresh" | "weight"
+  kind          String // "code" | "access" | "refresh" | "weight" | "suggest" (permission, not a key)
   grantId       String // everything issued from one approval; deleting it disconnects
   userId        String
   clientId      String
@@ -251,6 +251,22 @@ model CoachNote {
   reps        Int
   maxRpe      Int
   note        String
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, exerciseId])
+}
+
+/// What Claude proposes for the next time an exercise is done. Only becomes a CoachNote when the user accepts it.
+model CoachSuggestion {
+  id          String   @id @default(cuid())
+  userId      String
+  exerciseId  String
+  weightKg    Float
+  maxWeightKg Float
+  reps        Int
+  maxRpe      Int
+  note        String
+  status      String   @default("pending") // "pending" | "ignored"
   createdAt   DateTime @default(now())
 
   @@unique([userId, exerciseId])

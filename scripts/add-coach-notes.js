@@ -1,5 +1,5 @@
 /**
- * Adds the CoachNote table and saves advice for the next workout. Touches no existing table.
+ * Adds the CoachNote and CoachSuggestion tables and saves advice for the next workout. Touches no existing table.
  * A new note for an exercise replaces the previous one.
  *   node --env-file=.env.local scripts/add-coach-notes.js <email> [notes.json]
  * notes.json: [{ "exercise", "weightKg", "maxWeightKg", "reps", "maxRpe", "note" }]
@@ -28,6 +28,19 @@ const fs = require("fs");
       "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     )`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "CoachNote_userId_exerciseId_key" ON "CoachNote"("userId", "exerciseId")`,
+    `CREATE TABLE IF NOT EXISTS "CoachSuggestion" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "userId" TEXT NOT NULL,
+      "exerciseId" TEXT NOT NULL,
+      "weightKg" REAL NOT NULL,
+      "maxWeightKg" REAL NOT NULL,
+      "reps" INTEGER NOT NULL,
+      "maxRpe" INTEGER NOT NULL,
+      "note" TEXT NOT NULL,
+      "status" TEXT NOT NULL DEFAULT 'pending',
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "CoachSuggestion_userId_exerciseId_key" ON "CoachSuggestion"("userId", "exerciseId")`,
   ], "write");
   if (!file) return;
   const now = new Date().toISOString().replace("Z", "+00:00");

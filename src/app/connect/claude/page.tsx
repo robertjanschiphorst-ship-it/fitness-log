@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
-import { callbackUrl, createCode, disconnect, isAllowedEmail, isConnected, parseAuthorize, resourceOf } from "@/lib/connector";
+import { callbackUrl, createCode, disconnect, isAllowedEmail, isConnected, maySuggest, parseAuthorize, resourceOf, setSuggest } from "@/lib/connector";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export default async function ConnectClaudePage({ searchParams }: { searchParams
       <Card title="Let Claude read your fitness log?">
         <ul className="list-disc space-y-1 pl-5 text-[var(--text-70)]">
           <li>Claude can see your workouts, exercises, routines and weigh-ins.</li>
-          <li>Claude can’t change or delete anything.</li>
+          <li>Claude can’t change or delete anything. You can let it suggest workout changes, but that stays off until you switch it on.</li>
           <li>You can disconnect at any time on this page.</li>
         </ul>
         <p className="text-sm text-[var(--muted)]">Signed in as {email}. Only continue if you just started this from Claude.</p>
@@ -64,10 +65,23 @@ export default async function ConnectClaudePage({ searchParams }: { searchParams
     );
   }
 
-  const connected = await isConnected(email);
+  const [connected, suggesting] = await Promise.all([isConnected(email), maySuggest(email)]);
   return (
     <Card title="Claude connector">
+      <Link href="/" className="-mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-text)]">← Back</Link>
       <p className="text-[var(--muted)]">{connected ? "Claude is connected and can read your fitness log." : "Claude is not connected."}</p>
+      {connected && (
+        <form className="space-y-3 rounded-2xl bg-[var(--input-bg)] p-4" action={async () => {
+          "use server";
+          const user = (await auth())?.user?.email;
+          if (isAllowedEmail(user)) await setSuggest(user, !(await maySuggest(user)));
+          redirect("/connect/claude");
+        }}>
+          <p className="font-semibold">Workout suggestions: {suggesting ? "on" : "off"}</p>
+          <p className="text-sm text-[var(--text-70)]">Claude can suggest weights and reps for your next workout. Nothing changes until you tap Accept on your home screen.</p>
+          <button className={suggesting ? SECONDARY : PRIMARY}>{suggesting ? "Switch off" : "Switch on"}</button>
+        </form>
+      )}
       {connected ? (
         <form action={async () => {
           "use server";

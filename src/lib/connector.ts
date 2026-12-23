@@ -69,7 +69,7 @@ export function callbackUrl(params: Record<string, string | null>): string {
 
 type Grant = { grantId: string; userId: string; clientId: string; resource: string };
 
-async function issue(kind: "code" | "access" | "refresh" | "weight", grant: Grant, ttl: number, codeChallenge?: string) {
+async function issue(kind: "code" | "access" | "refresh" | "weight" | "suggest", grant: Grant, ttl: number, codeChallenge?: string) {
   const token = randomBytes(32).toString("base64url");
   await prisma.connectorToken.create({
     data: {
@@ -139,7 +139,15 @@ async function userFromKey(req: Request, kind: "access" | "weight", resource: st
 export const isConnected = async (userId: string) =>
   (await prisma.connectorToken.count({ where: { userId, kind: "refresh", usedAt: null, expiresAt: { gt: new Date() } } })) > 0;
 export const disconnect = (userId: string) =>
-  prisma.connectorToken.deleteMany({ where: { userId, kind: { in: ["code", "access", "refresh"] } } });
+  prisma.connectorToken.deleteMany({ where: { userId, kind: { in: ["code", "access", "refresh", "suggest"] } } });
+
+/** Whether Claude may send workout suggestions. Off until the user switches it on in the app. */
+export const maySuggest = async (userId: string) =>
+  (await prisma.connectorToken.count({ where: { userId, kind: "suggest", expiresAt: { gt: new Date() } } })) > 0;
+export async function setSuggest(userId: string, on: boolean) {
+  await prisma.connectorToken.deleteMany({ where: { userId, kind: "suggest" } });
+  if (on) await issue("suggest", { grantId: randomUUID(), userId, clientId: "permission", resource: "" }, 5 * 365 * 24 * 60 * MINUTE);
+}
 
 /** The iPhone shortcut's key: separate from Claude's, and only good for adding weigh-ins. One at a time. */
 const WEIGHT_KEY_TTL = 5 * 365 * 24 * 60 * MINUTE;

@@ -2,9 +2,11 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WeekView } from "@/components/WeekView";
+import { ClaudeSuggestions } from "@/components/ClaudeSuggestions";
 import { StartSessionButton } from "@/app/templates/[id]/StartSessionButton";
 import { signOut } from "@/auth";
 import { requireUser } from "@/lib/user";
+import { isConnected, maySuggest } from "@/lib/connector";
 import { DISPLAY_GROUPS, fmtVolume } from "@/lib/training";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +17,7 @@ export default async function Home() {
   const userId = await requireUser();
   const now = new Date();
 
-  const [recentSessions, templates, totalSessions, weekViewRaw, lastWeekSets, fourWeekCount, lastWeighIn] = await Promise.all([
+  const [recentSessions, templates, totalSessions, weekViewRaw, lastWeekSets, fourWeekCount, lastWeighIn, claudeOn, suggestOn] = await Promise.all([
     prisma.workoutSession.findMany({
       where: { userId },
       orderBy: { startedAt: "desc" },
@@ -34,6 +36,8 @@ export default async function Home() {
     }),
     prisma.workoutSession.count({ where: { userId, startedAt: { gte: new Date(now.getTime() - 28 * DAY) } } }),
     prisma.bodyEntry.findFirst({ where: { userId }, orderBy: { date: "desc" } }),
+    isConnected(userId),
+    maySuggest(userId),
   ]);
 
   const weekViewSessions = weekViewRaw.map((s) => ({ id: s.id, isoDate: s.startedAt.toISOString() }));
@@ -112,6 +116,8 @@ export default async function Home() {
           </section>
         )}
 
+        <ClaudeSuggestions userId={userId} />
+
         <WeekView sessions={weekViewSessions} />
 
         <div className="num flex items-center gap-3 px-1 text-[13px] text-[var(--muted)]">
@@ -127,6 +133,16 @@ export default async function Home() {
               {lastWeighIn
                 ? `${lastWeighIn.weightKg} kg on ${new Date(`${lastWeighIn.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
                 : "Connect your iPhone"}
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-[var(--accent-text)]">→</span>
+        </Link>
+
+        <Link href="/connect/claude" className="flex min-h-14 items-center justify-between gap-3 rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 hover:bg-[var(--card-hover)]">
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Claude</span>
+            <span className="block text-[13px] text-[var(--muted)]">
+              {!claudeOn ? "Not connected" : `Workout suggestions are ${suggestOn ? "on" : "off"}`}
             </span>
           </span>
           <span aria-hidden="true" className="text-[var(--accent-text)]">→</span>
