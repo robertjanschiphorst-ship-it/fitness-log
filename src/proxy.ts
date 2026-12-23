@@ -23,7 +23,10 @@ export default function proxy(request: NextRequest) {
     pathname.startsWith("/api/auth") ||
     pathname === "/sign-in" ||
     pathname.startsWith("/_next") ||
-    pathname === "/favicon.ico"
+    pathname === "/favicon.ico" ||
+    // Phones fetch the home-screen icon without the sign-in cookie
+    pathname === "/manifest.json" ||
+    pathname.startsWith("/icons/")
   ) {
     return NextResponse.next();
   }
