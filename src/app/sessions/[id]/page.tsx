@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/user";
+import { ideaOf, parseExercises } from "@/lib/ideas";
 import { bestE1rm, findVariants } from "@/lib/training";
 import { WorkoutView, type WorkoutExercise, type LibraryExercise } from "./WorkoutView";
 
@@ -43,9 +44,12 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   const notes = new Map(
     (await prisma.coachNote.findMany({ where: { userId, createdAt: { lt: session.startedAt } } })).map((n) => [n.exerciseId, n])
   );
+  // A workout Claude made brings its own plan, until each exercise has been trained once
+  const idea = await ideaOf(userId, session);
+  const planned = new Map((idea ? parseExercises(idea.exercises) : []).map((e) => [e.exerciseId, e]));
   const exercises: WorkoutExercise[] = await Promise.all(
     session.exercises.map(async (se) => {
-      const [prevSession, pr] = await Promise.all([
+      const [prevSession, pr, prevNote] = await Promise.all([
       prisma.workoutSession.findFirst({
         where: {
           userId,
@@ -65,13 +69,22 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         where: { sessionExercise: { exerciseId: se.exerciseId, session: { userId, id: { not: session.id } } } },
         _max: { weightKg: true },
       }),
+      prisma.sessionExercise.findFirst({
+        where: { exerciseId: se.exerciseId, note: { not: "" }, session: { userId, startedAt: { lt: session.startedAt } } },
+        orderBy: { session: { startedAt: "desc" } },
+        select: { note: true, session: { select: { startedAt: true } } },
+      }),
       ]);
       const prevSets = prevSession?.exercises.flatMap((e) => e.sets) ?? [];
 
       const note = notes.get(se.exerciseId);
-      const coach = note && !(prevSession && prevSession.startedAt > note.createdAt)
-        ? { weightKg: note.weightKg, maxWeightKg: note.maxWeightKg, reps: note.reps, maxRpe: note.maxRpe, note: note.note }
-        : null;
+      const stillNew = (since: Date) => !(prevSession && prevSession.startedAt > since);
+      const plan = idea && stillNew(idea.createdAt) && !(note && note.createdAt > idea.createdAt) ? planned.get(se.exerciseId) : undefined;
+      const coach = plan
+        ? plan.kg === null ? null : { weightKg: plan.kg, maxWeightKg: plan.kg, reps: plan.repsMin, maxRpe: plan.maxRpe, note: plan.why }
+        : note && stillNew(note.createdAt)
+          ? { weightKg: note.weightKg, maxWeightKg: note.maxWeightKg, reps: note.reps, maxRpe: note.maxRpe, note: note.note }
+          : null;
 
       const prevTop = prevSets.length ? Math.max(...prevSets.map((s) => s.weightKg)) : null;
       return {
@@ -96,7 +109,10 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         prevBestE1rm: prevSets.length ? bestE1rm(prevSets) : null,
         allTimePrKg: pr._max.weightKg ?? null,
         coach,
-        defaultWeight: coach?.weightKg ?? prevTop ?? (se.exercise.equipment === "BODYWEIGHT" ? 0 : 20),
+        firstTime: plan?.kg === null ? plan.why : null,
+        note: se.note,
+        lastNote: prevNote ? { date: prevNote.session.startedAt.toISOString(), note: prevNote.note } : null,
+        defaultWeight: coach?.weightKg ?? prevTop ?? (se.exercise.equipment === "BODYWEIGHT" ? 0 : plan && se.exercise.equipment !== "BARBELL" ? 5 : 20),
         defaultReps: coach ? coach.reps : prevSets.length ? prevSets[0].reps : se.repRangeMin,
       };
     })
@@ -115,7 +131,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   return (
     <WorkoutView
       sessionId={session.id}
-      title={template?.name ?? "Workout"}
+      title={template?.name ?? idea?.title ?? "Workout"}
       startedAt={session.startedAt.toISOString()}
       finishedAt={session.finishedAt?.toISOString() ?? null}
       exercises={exercises}

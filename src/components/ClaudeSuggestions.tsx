@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { acceptSuggestion, ignoreSuggestion, openAdvice } from "@/lib/coach";
-import { fmtKg } from "@/lib/training";
+import { fmtKg, fmtLoad } from "@/lib/training";
 import { requireUser } from "@/lib/user";
 
 async function answer(form: FormData) {
@@ -25,7 +25,7 @@ export async function ClaudeSuggestions({ userId }: { userId: string }) {
           <li key={s.id} className="py-3">
             <div className="font-semibold">{s.exercise}{!only && s.routine ? <span className="font-normal text-[var(--muted)]"> · {s.routine}</span> : null}</div>
             <div className="num text-sm text-[var(--text)]">
-              {s.sets ? `${s.sets} × ${s.reps}` : `${s.reps} reps`} at {fmtKg(s.weightKg)}{s.maxWeightKg > s.weightKg ? `–${fmtKg(s.maxWeightKg)}` : ""} kg · stop at RPE {s.maxRpe}
+              {s.sets ? `${s.sets} × ${s.reps}` : `${s.reps} reps`} at {s.maxWeightKg > s.weightKg ? `${fmtKg(s.weightKg)}–${fmtKg(s.maxWeightKg)} kg` : fmtLoad(s.weightKg)} · stop at RPE {s.maxRpe}
             </div>
             <p className="mt-0.5 text-sm leading-snug text-[var(--text-70)]">{s.note}</p>
             <form action={answer} className="mt-2.5 flex gap-2">

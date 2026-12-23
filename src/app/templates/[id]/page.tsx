@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { fmtReps } from "@/lib/training";
 import { requireUser } from "@/lib/user";
 import { ExercisePicker } from "./ExercisePicker";
 import { StartSessionButton } from "./StartSessionButton";
@@ -155,7 +156,7 @@ export default async function TemplateDetailPage({
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm truncate">{te.exercise.name}</div>
                     <div className="text-xs text-[var(--text-40)] mt-0.5">
-                      {te.targetSets} sets · {te.repRangeMin}–{te.repRangeMax} reps
+                      {te.targetSets} sets · {fmtReps(te.repRangeMin, te.repRangeMax)} reps
                     </div>
                   </div>
                   <form action={removeExercise}>

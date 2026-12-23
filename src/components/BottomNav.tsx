@@ -13,7 +13,7 @@ const TABS = [
   {
     href: "/templates",
     label: "Train",
-    match: (p: string) => p.startsWith("/templates") || p.startsWith("/programs"),
+    match: (p: string) => p.startsWith("/templates") || p.startsWith("/ideas") || p.startsWith("/programs"),
     icon: <path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12" />,
   },
   {

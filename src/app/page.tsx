@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WeekView } from "@/components/WeekView";
+import { IdeaLinks } from "@/components/IdeaLinks";
+import { onceTitles } from "@/lib/ideas";
 import { ClaudeSuggestions } from "@/components/ClaudeSuggestions";
 import { StartSessionButton } from "@/app/templates/[id]/StartSessionButton";
 import { signOut } from "@/auth";
@@ -75,8 +77,10 @@ export default async function Home() {
       ? "Time to get back in."
       : "Ready when you are.";
 
+  const once = await onceTitles(userId);
   function sessionTitle(s: (typeof recentSessions)[number]) {
     if (s.templateId && templateName.has(s.templateId)) return templateName.get(s.templateId)!;
+    if (once.has(s.id)) return once.get(s.id)!;
     if (s.exercises.length === 0) return "Empty session";
     const names = s.exercises.map((e) => e.exerciseName).slice(0, 2).join(", ");
     return s.exercises.length > 2 ? `${names} +${s.exercises.length - 2}` : names;
@@ -117,6 +121,7 @@ export default async function Home() {
         )}
 
         <ClaudeSuggestions userId={userId} />
+        <IdeaLinks userId={userId} />
 
         <WeekView sessions={weekViewSessions} />
 

@@ -139,6 +139,7 @@ model SessionExercise {
   targetSets   Int
   repRangeMin  Int
   repRangeMax  Int
+  note         String @default("") // what the user wrote about this exercise
 
   session  WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   exercise Exercise       @relation(fields: [exerciseId], references: [id])
@@ -270,4 +271,20 @@ model CoachSuggestion {
   createdAt   DateTime @default(now())
 
   @@unique([userId, exerciseId])
+}
+
+/// A complete workout Claude made. Becomes a routine or a one-time workout only when the user accepts it.
+model WorkoutIdea {
+  id         String   @id @default(cuid())
+  userId     String
+  title      String
+  why        String
+  minutes    Int
+  exercises  String // JSON, see IdeaExercise in src/lib/ideas.ts
+  status     String   @default("pending") // "pending" | "saved" | "once" | "ignored"
+  templateId String? // the routine it became
+  sessionId  String? // the workout it became
+  createdAt  DateTime @default(now())
+
+  @@index([userId, status])
 }

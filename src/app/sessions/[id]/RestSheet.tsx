@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { fmtKg, RPE_MEANING } from "@/lib/training";
+import { fmtKg, fmtLoad, RPE_MEANING } from "@/lib/training";
 
 const RADIUS = 104;
 const CIRC = 2 * Math.PI * RADIUS;
@@ -73,7 +73,7 @@ export function RestSheet({
     } else if (!lastSetOfExercise && rpe < coach.maxRpe && weight + stepKg <= coach.maxWeightKg) {
       advice = `Room to spare. You could go up to ${fmtKg(weight + stepKg)} kg for the next one.`;
     } else {
-      advice = lastSetOfExercise ? "Right on plan." : `Right on plan. Repeat ${fmtKg(weight)} kg × ${reps}.`;
+      advice = lastSetOfExercise ? "Right on plan." : `Right on plan. Repeat ${fmtLoad(weight)} × ${reps}.`;
     }
   } else if (rpe != null) {
     if (reps >= repRangeMax && rpe <= 7) {
@@ -81,11 +81,11 @@ export function RestSheet({
         ? `Top of the range with reps to spare. Next time try ${fmtKg(weight + stepKg)} kg.`
         : `Strong set. You could go up to ${fmtKg(weight + stepKg)} kg for the next one.`;
     } else if (rpe >= 9) {
-      advice = `Close to your limit. Stay at ${fmtKg(weight)} kg — or do a rep less — next set.`;
+      advice = `Close to your limit. Stay at ${fmtLoad(weight)} — or do a rep less — next set.`;
     } else if (rpe <= 6) {
       advice = `Felt easy. Aim for more reps, or add ${fmtKg(stepKg)} kg.`;
     } else {
-      advice = `Good working set. Repeat ${fmtKg(weight)} kg × ${reps}.`;
+      advice = `Good working set. Repeat ${fmtLoad(weight)} × ${reps}.`;
     }
   }
 
@@ -104,7 +104,7 @@ export function RestSheet({
       <div className="mx-auto flex min-h-full max-w-md flex-col gap-4 px-4 pb-5 pt-5">
         <div className="flex items-center justify-between">
           <div className="text-[13px] text-[var(--muted)]">
-            Set {setNumber} logged · <span className="num text-[var(--text)]">{fmtKg(weight)} kg × {reps}</span>
+            Set {setNumber} logged · <span className="num text-[var(--text)]">{fmtLoad(weight)} × {reps}</span>
           </div>
           {lastSetOfExercise && (
             <div className="rounded-full bg-[var(--good-soft)] px-2.5 py-1 text-xs font-bold text-[var(--good)]">All sets done</div>

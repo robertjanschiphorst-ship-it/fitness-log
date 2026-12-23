@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { DeleteSessionButton } from "./DeleteSessionButton";
+import { onceTitles } from "@/lib/ideas";
 import { requireUser } from "@/lib/user";
 
 export const dynamic = 'force-dynamic';
@@ -30,8 +31,10 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   const templateNames = await prisma.workoutTemplate.findMany({ where: { userId }, select: { id: true, name: true } });
   const templateNameMap = new Map(templateNames.map((t: { id: string; name: string }) => [t.id, t.name]));
 
+  const once = await onceTitles(userId);
   function sessionTitle(s: (typeof sessions)[number]) {
     if (s.templateId && templateNameMap.has(s.templateId)) return templateNameMap.get(s.templateId)!;
+    if (once.has(s.id)) return once.get(s.id)!;
     if (s.exercises.length === 0) return "Empty session";
     const names = s.exercises.map((e) => e.exerciseName).slice(0, 2).join(", ");
     return s.exercises.length > 2 ? `${names} +${s.exercises.length - 2}` : names;

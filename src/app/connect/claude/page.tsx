@@ -78,7 +78,7 @@ export default async function ConnectClaudePage({ searchParams }: { searchParams
           redirect("/connect/claude");
         }}>
           <p className="font-semibold">Workout suggestions: {suggesting ? "on" : "off"}</p>
-          <p className="text-sm text-[var(--text-70)]">Claude can suggest weights and reps for your next workout. Nothing changes until you tap Accept on your home screen.</p>
+          <p className="text-sm text-[var(--text-70)]">Claude can suggest weights and reps for your next workout, and complete new workouts. Nothing changes until you accept it in this app.</p>
           <button className={suggesting ? SECONDARY : PRIMARY}>{suggesting ? "Switch off" : "Switch on"}</button>
         </form>
       )}

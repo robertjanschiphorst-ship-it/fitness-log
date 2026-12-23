@@ -33,7 +33,7 @@ export async function GET() {
 
   const header = [
     "date", "startedAt", "finishedAt", "workout", "exerciseOrder", "exercise",
-    "setNumber", "reps", "weightKg", "rpe", "volumeFeedback",
+    "setNumber", "reps", "weightKg", "rpe", "volumeFeedback", "note",
   ];
   const lines = [header.join(",")];
   for (const s of sessions) {
@@ -44,7 +44,7 @@ export async function GET() {
           [
             s.startedAt.toISOString().slice(0, 10), s.startedAt, s.finishedAt, workout,
             e.sortOrder + 1, e.exerciseName, set.setNumber, set.reps, set.weightKg, set.rpe,
-            s.volumeFeedback,
+            s.volumeFeedback, e.note,
           ].map(csvCell).join(",")
         );
       }

@@ -65,6 +65,14 @@ export function fmtKg(v: number): string {
   return Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, "");
 }
 
+/** Longest note per exercise */
+export const NOTE_MAX = 500;
+
+/** "82.5 kg", or "bodyweight" when nothing is added */
+export function fmtLoad(v: number): string {
+  return v === 0 ? "bodyweight" : `${fmtKg(v)} kg`;
+}
+
 export function fmtVolume(v: number): string {
   return v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0);
 }
@@ -100,3 +108,6 @@ export function findVariants<T extends VariantLike>(ex: VariantLike, library: T[
   }
   return Array.from(byEquipment.values());
 }
+
+/** Target reps as text: "8–10", or just "12" when both ends are the same. */
+export const fmtReps = (min: number, max: number) => (min === max ? `${min}` : `${min}–${max}`);

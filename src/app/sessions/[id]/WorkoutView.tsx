@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { EQUIPMENT_LABEL, EQUIPMENT_ORDER, e1rm, fmtKg, fmtVolume, weightStep } from "@/lib/training";
+import { EQUIPMENT_LABEL, EQUIPMENT_ORDER, e1rm, fmtKg, fmtLoad, fmtReps, fmtVolume, weightStep } from "@/lib/training";
 import { RestSheet } from "./RestSheet";
+import { NoteBox } from "./NoteBox";
 import { AddExerciseSheet } from "./AddExerciseSheet";
 import { FinishWorkoutButton } from "./FinishWorkoutButton";
 
@@ -25,7 +26,12 @@ export type WorkoutExercise = {
   prevBestE1rm: number | null;
   /** Advice for this workout; it sets the starting weight and reps */
   coach: { weightKg: number; maxWeightKg: number; reps: number; maxRpe: number; note: string } | null;
+  /** Claude's reason for an exercise you've never done, so without a planned weight */
+  firstTime: string | null;
   allTimePrKg: number | null;
+  /** What the user wrote about this exercise, now and the last time they wrote something */
+  note: string;
+  lastNote: { date: string; note: string } | null;
   defaultWeight: number;
   defaultReps: number;
 };
@@ -85,6 +91,7 @@ export function WorkoutView({
   const [openId, setOpenId] = useState<string | null>(firstOpen);
   const [rest, setRest] = useState<RestState | null>(null);
   const [adding, setAdding] = useState(false);
+  const [notes, setNotes] = useState<Record<string, string>>({}); // typed on this screen, so it survives closing an exercise
   const [openNewFrom, setOpenNewFrom] = useState<number | null>(null);
 
   // After adding exercises, open the first new one once the refreshed list arrives
@@ -118,13 +125,13 @@ export function WorkoutView({
     if (!rest || !restExercise) return null;
     const done = Math.max(restExercise.sets.length, rest.setNumber);
     if (done < restExercise.targetSets) {
-      return { title: `${restExercise.name} · set ${done + 1}`, detail: `${fmtKg(rest.weight)} kg × ${rest.reps}` };
+      return { title: `${restExercise.name} · set ${done + 1}`, detail: `${fmtLoad(rest.weight)} × ${rest.reps}` };
     }
     const next = exercises.find((e) => e.id !== restExercise.id && e.sets.length < e.targetSets);
     if (!next) return null;
     return {
       title: next.name,
-      detail: `${next.targetSets} × ${next.repRangeMin}–${next.repRangeMax}${next.coach ? ` · plan ${fmtKg(next.coach.weightKg)} kg × ${next.coach.reps}` : next.prev ? ` · last time ${fmtKg(next.defaultWeight)} kg` : ""}`,
+      detail: `${next.targetSets} × ${fmtReps(next.repRangeMin, next.repRangeMax)}${next.coach ? ` · plan ${fmtLoad(next.coach.weightKg)} × ${next.coach.reps}` : next.prev ? ` · last time ${fmtLoad(next.defaultWeight)}` : ""}`,
     };
   }, [rest, restExercise, exercises]);
 
@@ -204,6 +211,8 @@ export function WorkoutView({
                 key={`${ex.id}-${ex.exerciseId}`}
                 ex={ex}
                 finished={!!finishedAt}
+                note={notes[ex.id] ?? ex.note}
+                onNote={(n) => setNotes((all) => ({ ...all, [ex.id]: n }))}
                 onLogged={(r) => {
                   setRest(r);
                   router.refresh();
@@ -212,7 +221,7 @@ export function WorkoutView({
                 onSwapped={() => router.refresh()}
               />
             ) : (
-              <CollapsedExercise key={ex.id} ex={ex} onOpen={() => setOpenId(ex.id)} />
+              <CollapsedExercise key={ex.id} ex={ex} hasNote={(notes[ex.id] ?? ex.note).trim() !== ""} onOpen={() => setOpenId(ex.id)} />
             )
           )}
 
@@ -264,7 +273,7 @@ export function WorkoutView({
   );
 }
 
-function CollapsedExercise({ ex, onOpen }: { ex: WorkoutExercise; onOpen: () => void }) {
+function CollapsedExercise({ ex, hasNote, onOpen }: { ex: WorkoutExercise; hasNote: boolean; onOpen: () => void }) {
   const done = ex.sets.length >= ex.targetSets;
   const top = ex.sets.length ? Math.max(...ex.sets.map((s) => s.weightKg)) : null;
   return (
@@ -283,7 +292,8 @@ function CollapsedExercise({ ex, onOpen }: { ex: WorkoutExercise; onOpen: () => 
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{ex.name}</span>
         <span className="num block text-[13px] text-[var(--muted)]">
-          {ex.sets.length ? `${ex.sets.length} of ${ex.targetSets} sets · top ${fmtKg(top!)} kg` : ex.coach ? `Plan: ${ex.targetSets} × ${ex.coach.reps} at ${fmtKg(ex.coach.weightKg)} kg` : `${ex.targetSets} × ${ex.repRangeMin}–${ex.repRangeMax}`}
+          {ex.sets.length ? `${ex.sets.length} of ${ex.targetSets} sets · ${top ? `top ${fmtLoad(top)}` : "bodyweight"}` : ex.coach ? `Plan: ${ex.targetSets} × ${ex.coach.reps} at ${fmtLoad(ex.coach.weightKg)}` : `${ex.targetSets} × ${fmtReps(ex.repRangeMin, ex.repRangeMax)}`}
+          {hasNote ? " · note" : ""}
         </span>
       </span>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-[var(--muted)]"><path d="M6 9l6 6 6-6" /></svg>
@@ -351,12 +361,16 @@ function Stepper({
 function ExerciseCard({
   ex,
   finished,
+  note,
+  onNote,
   onLogged,
   onCollapse,
   onSwapped,
 }: {
   ex: WorkoutExercise;
   finished: boolean;
+  note: string;
+  onNote: (note: string) => void;
   onLogged: (r: RestState) => void;
   onCollapse: () => void;
   onSwapped: () => void;
@@ -448,7 +462,7 @@ function ExerciseCard({
               </span>
             ))}
             <span className="ml-1 text-[13px] text-[var(--muted)]">
-              Target {ex.targetSets} × {ex.repRangeMin}–{ex.repRangeMax}
+              Target {ex.targetSets} × {fmtReps(ex.repRangeMin, ex.repRangeMax)}
             </span>
           </div>
           {ex.variants.length > 0 && !finished && (
@@ -486,10 +500,17 @@ function ExerciseCard({
         <div className="rounded-3xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-3">
           <div className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">Plan for this workout</div>
           <div className="num mt-1 text-[17px] font-bold">
-            {ex.targetSets} × {ex.coach.reps} at {fmtKg(ex.coach.weightKg)}
-            {ex.coach.maxWeightKg > ex.coach.weightKg ? `–${fmtKg(ex.coach.maxWeightKg)}` : ""} kg · stop at RPE {ex.coach.maxRpe}
+            {ex.targetSets} × {ex.coach.reps} at {ex.coach.maxWeightKg > ex.coach.weightKg ? `${fmtKg(ex.coach.weightKg)}–${fmtKg(ex.coach.maxWeightKg)} kg` : fmtLoad(ex.coach.weightKg)} · stop at RPE {ex.coach.maxRpe}
           </div>
           <p className="mt-1 text-sm leading-snug text-[var(--text-70)]">{ex.coach.note}</p>
+        </div>
+      )}
+
+      {ex.firstTime && !finished && (
+        <div className="rounded-3xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-3">
+          <div className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">New for you</div>
+          <p className="mt-1 text-[15px] font-semibold leading-snug">Start light and find a weight that leaves about 3 reps in the tank.</p>
+          <p className="mt-1 text-sm leading-snug text-[var(--text-70)]">{ex.firstTime}</p>
         </div>
       )}
 
@@ -499,7 +520,7 @@ function ExerciseCard({
             <div key={s.id} className={`flex h-10 items-center gap-3 ${i < ex.sets.length - 1 || !finished ? "border-b border-[var(--border)]" : ""}`}>
               <span className="num flex h-[22px] w-[22px] items-center justify-center rounded-md bg-[var(--good-soft)] text-xs font-bold text-[var(--good)]">{s.setNumber}</span>
               <span className="num flex-1 font-semibold">
-                {fmtKg(s.weightKg)} kg × {s.reps}
+                {fmtLoad(s.weightKg)} × {s.reps}
                 {ex.allTimePrKg != null && s.weightKg > ex.allTimePrKg && <span className="ml-2 text-xs font-bold text-[var(--accent-text)]">PR</span>}
               </span>
               <span className="text-[13px] text-[var(--muted)]">{rated(s.rpe) ? `RPE ${s.rpe}` : ""}</span>
@@ -508,7 +529,7 @@ function ExerciseCard({
           {!finished && (
             <div className="flex h-10 items-center gap-3">
               <span className="num flex h-[22px] w-[22px] items-center justify-center rounded-md bg-[var(--accent)] text-xs font-bold text-[#0e0f12]">{ex.sets.length + 1}</span>
-              <span className="num flex-1 font-semibold text-[var(--accent-text)]">{valid ? `${fmtKg(weight)} kg × ${reps}` : "—"}</span>
+              <span className="num flex-1 font-semibold text-[var(--accent-text)]">{valid ? `${fmtLoad(weight)} × ${reps}` : "—"}</span>
               <span className="text-[13px] text-[var(--muted)]">{targetMet ? "extra set" : "now"}</span>
             </div>
           )}
@@ -527,7 +548,7 @@ function ExerciseCard({
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-px shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
               <span>
                 Last time, {new Date(ex.prev.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}:{" "}
-                <span className="num text-[var(--text-70)]">{ex.prev.sets.map((s) => `${fmtKg(s.weightKg)} × ${s.reps}`).join(" · ")}</span>
+                <span className="num text-[var(--text-70)]">{ex.prev.sets.every((s) => s.weightKg === 0) ? `bodyweight × ${ex.prev.sets.map((s) => s.reps).join(", ")}` : ex.prev.sets.map((s) => `${fmtKg(s.weightKg)} × ${s.reps}`).join(" · ")}</span>
               </span>
             </div>
           )}
@@ -552,6 +573,8 @@ function ExerciseCard({
           </button>
         </>
       )}
+
+      <NoteBox sessionExerciseId={ex.id} value={note} stored={ex.note} last={ex.lastNote} onChange={onNote} />
     </section>
   );
 }
