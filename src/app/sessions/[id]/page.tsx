@@ -39,6 +39,10 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     equipment: e.equipment,
     muscles: e.muscleGroups.map((m) => m.muscleGroup.name),
   }));
+  // Advice written before this workout, for the first time each exercise is done after it
+  const notes = new Map(
+    (await prisma.coachNote.findMany({ where: { userId, createdAt: { lt: session.startedAt } } })).map((n) => [n.exerciseId, n])
+  );
   const exercises: WorkoutExercise[] = await Promise.all(
     session.exercises.map(async (se) => {
       const [prevSession, pr] = await Promise.all([
@@ -64,6 +68,11 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
       ]);
       const prevSets = prevSession?.exercises.flatMap((e) => e.sets) ?? [];
 
+      const note = notes.get(se.exerciseId);
+      const coach = note && !(prevSession && prevSession.startedAt > note.createdAt)
+        ? { weightKg: note.weightKg, maxWeightKg: note.maxWeightKg, reps: note.reps, maxRpe: note.maxRpe, note: note.note }
+        : null;
+
       const prevTop = prevSets.length ? Math.max(...prevSets.map((s) => s.weightKg)) : null;
       return {
         id: se.id,
@@ -86,8 +95,9 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           : null,
         prevBestE1rm: prevSets.length ? bestE1rm(prevSets) : null,
         allTimePrKg: pr._max.weightKg ?? null,
-        defaultWeight: prevTop ?? (se.exercise.equipment === "BODYWEIGHT" ? 0 : 20),
-        defaultReps: prevSets.length ? prevSets[0].reps : se.repRangeMin,
+        coach,
+        defaultWeight: coach?.weightKg ?? prevTop ?? (se.exercise.equipment === "BODYWEIGHT" ? 0 : 20),
+        defaultReps: coach ? coach.reps : prevSets.length ? prevSets[0].reps : se.repRangeMin,
       };
     })
   );

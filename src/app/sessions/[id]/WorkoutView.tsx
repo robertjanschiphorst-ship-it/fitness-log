@@ -23,6 +23,8 @@ export type WorkoutExercise = {
   sets: LoggedSet[];
   prev: { date: string; sets: { reps: number; weightKg: number; rpe: number | null }[] } | null;
   prevBestE1rm: number | null;
+  /** Advice for this workout; it sets the starting weight and reps */
+  coach: { weightKg: number; maxWeightKg: number; reps: number; maxRpe: number; note: string } | null;
   allTimePrKg: number | null;
   defaultWeight: number;
   defaultReps: number;
@@ -122,7 +124,7 @@ export function WorkoutView({
     if (!next) return null;
     return {
       title: next.name,
-      detail: `${next.targetSets} × ${next.repRangeMin}–${next.repRangeMax}${next.prev ? ` · last time ${fmtKg(next.defaultWeight)} kg` : ""}`,
+      detail: `${next.targetSets} × ${next.repRangeMin}–${next.repRangeMax}${next.coach ? ` · plan ${fmtKg(next.coach.weightKg)} kg × ${next.coach.reps}` : next.prev ? ` · last time ${fmtKg(next.defaultWeight)} kg` : ""}`,
     };
   }, [rest, restExercise, exercises]);
 
@@ -236,6 +238,7 @@ export function WorkoutView({
           targetSets={restExercise.targetSets}
           repRangeMax={restExercise.repRangeMax}
           stepKg={weightStep(restExercise.equipment)}
+          coach={restExercise.coach}
           priorSets={restExercise.sets}
           upNext={upNext}
           onDone={afterRest}
@@ -280,7 +283,7 @@ function CollapsedExercise({ ex, onOpen }: { ex: WorkoutExercise; onOpen: () => 
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{ex.name}</span>
         <span className="num block text-[13px] text-[var(--muted)]">
-          {ex.sets.length ? `${ex.sets.length} of ${ex.targetSets} sets · top ${fmtKg(top!)} kg` : `${ex.targetSets} × ${ex.repRangeMin}–${ex.repRangeMax}`}
+          {ex.sets.length ? `${ex.sets.length} of ${ex.targetSets} sets · top ${fmtKg(top!)} kg` : ex.coach ? `Plan: ${ex.targetSets} × ${ex.coach.reps} at ${fmtKg(ex.coach.weightKg)} kg` : `${ex.targetSets} × ${ex.repRangeMin}–${ex.repRangeMax}`}
         </span>
       </span>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-[var(--muted)]"><path d="M6 9l6 6 6-6" /></svg>
@@ -387,6 +390,7 @@ function ExerciseCard({
 
   const insight = useMemo(() => {
     const all = ex.sets;
+    if (ex.coach) return null; // the plan card replaces the automatic tips
     if (all.length && all.every((s) => s.reps >= ex.repRangeMax && (rated(s.rpe) ?? 0) < 8)) {
       return `Every set hit ${ex.repRangeMax} reps. Next time try ${fmtKg(Math.max(...all.map((s) => s.weightKg)) + step)} kg.`;
     }
@@ -477,6 +481,17 @@ function ExerciseCard({
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 15l-6-6-6 6" /></svg>
         </button>
       </div>
+
+      {ex.coach && (
+        <div className="rounded-3xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-3">
+          <div className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">Plan for this workout</div>
+          <div className="num mt-1 text-[17px] font-bold">
+            {ex.targetSets} × {ex.coach.reps} at {fmtKg(ex.coach.weightKg)}
+            {ex.coach.maxWeightKg > ex.coach.weightKg ? `–${fmtKg(ex.coach.maxWeightKg)}` : ""} kg · stop at RPE {ex.coach.maxRpe}
+          </div>
+          <p className="mt-1 text-sm leading-snug text-[var(--text-70)]">{ex.coach.note}</p>
+        </div>
+      )}
 
       {(ex.sets.length > 0 || !finished) && (
         <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-3.5 py-1.5">

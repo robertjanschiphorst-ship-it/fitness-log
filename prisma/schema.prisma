@@ -240,3 +240,18 @@ model BodyEntry {
 
   @@unique([userId, date])
 }
+
+/// Advice for the next time an exercise is done. One per exercise; it stops applying once that exercise has been trained.
+model CoachNote {
+  id          String   @id @default(cuid())
+  userId      String
+  exerciseId  String
+  weightKg    Float // start here
+  maxWeightKg Float // don't go above this
+  reps        Int
+  maxRpe      Int
+  note        String
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, exerciseId])
+}

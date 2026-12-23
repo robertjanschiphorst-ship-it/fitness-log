@@ -17,6 +17,7 @@ export function RestSheet({
   targetSets,
   repRangeMax,
   stepKg,
+  coach,
   upNext,
   onDone,
 }: {
@@ -28,6 +29,7 @@ export function RestSheet({
   targetSets: number;
   repRangeMax: number;
   stepKg: number;
+  coach: { maxWeightKg: number; maxRpe: number } | null;
   priorSets: { reps: number; weightKg: number; rpe: number | null }[];
   upNext: { title: string; detail: string } | null;
   onDone: () => void;
@@ -63,7 +65,17 @@ export function RestSheet({
 
   const lastSetOfExercise = setNumber >= targetSets;
   let advice = "Tap how hard it felt and you’ll get advice for your next set.";
-  if (rpe != null) {
+  if (rpe != null && coach) {
+    if (rpe > coach.maxRpe) {
+      advice = lastSetOfExercise
+        ? `Harder than the plan (RPE ${coach.maxRpe}). Don’t add weight next time.`
+        : `Harder than the plan (RPE ${coach.maxRpe}). Take ${fmtKg(Math.max(0, weight - 2 * stepKg))} kg for the next set.`;
+    } else if (!lastSetOfExercise && rpe < coach.maxRpe && weight + stepKg <= coach.maxWeightKg) {
+      advice = `Room to spare. You could go up to ${fmtKg(weight + stepKg)} kg for the next one.`;
+    } else {
+      advice = lastSetOfExercise ? "Right on plan." : `Right on plan. Repeat ${fmtKg(weight)} kg × ${reps}.`;
+    }
+  } else if (rpe != null) {
     if (reps >= repRangeMax && rpe <= 7) {
       advice = lastSetOfExercise
         ? `Top of the range with reps to spare. Next time try ${fmtKg(weight + stepKg)} kg.`
